@@ -30,6 +30,17 @@ o destinatário aparecer, entregam por BLE e propagam a confirmação (ACK).
 
 ## Começo rápido
 
+Depois do `git clone`, rode o configurador (instala PlatformIO e Flutter se faltarem, baixa as
+dependências, cria os `.env` dos servidores; pode rodar de novo sem problema):
+
+```bash
+./configurar.sh            # Linux/macOS      (opções: --verificar, --testar, --compilar, --mqtt-servidor END)
+configurar.bat             # Windows
+```
+
+Ele não instala Docker nem o Android SDK (só avisa) e não preenche suas contas e senhas.
+Os comandos manuais, passo a passo:
+
 ```bash
 # nós (repita para cada placa)
 cd firmware_no && pio run -e no_lora -t upload --upload-port /dev/ttyUSB0

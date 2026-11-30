@@ -12,3 +12,6 @@ build/
 __pycache__/
 # Kotlin (arquivos temporários da compilação Android)
 .kotlin/
+
+# Ferramentas baixadas por configurar.py
+.ferramentas/
