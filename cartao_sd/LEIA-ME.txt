@@ -1,0 +1,16 @@
+Cartao SD do no da rede LoRa
+============================
+
+1. Formate o cartao em FAT32 (cartoes de ate 32 GB).
+2. Copie o arquivo config.ini desta pasta para a RAIZ do cartao.
+3. Edite o que quiser mudar (nome do no, radio, Wi-Fi...). Cada chave tem
+   uma explicacao na linha de cima. O que voce apagar volta ao valor padrao.
+4. Coloque o cartao no modulo e ligue o no. No display/serial aparece
+   "Config: cartao SD" e, se houver algo errado no arquivo, linhas "CONFIG ...".
+
+O no cria sozinho a pasta /rede, onde guarda as mensagens (um arquivo por
+mensagem) para nao perde-las quando for desligado.
+
+Se o cartao estiver sem config.ini, o no grava um modelo com os valores em uso.
+
+Explicacao completa: docs/configuracao.md

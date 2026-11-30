@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Estações da Rede LoRa</title>
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Cpath d='M5 21l6-8 5 5 5-9 6 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <p id="carregando" class="vazio" style="padding-top:30vh">Carregando…</p>
+
+  <main id="tela-entrar" class="entrar" hidden>
+    <form id="form-entrar" autocomplete="on">
+      <h1>Estações da Rede LoRa</h1>
+      <p>Entre com a conta autorizada para ver as leituras.</p>
+      <label class="campo">E-mail
+        <input id="email" type="email" autocomplete="username" required>
+      </label>
+      <label class="campo">Senha
+        <input id="senha" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="erro-entrar" class="erro" role="alert"></p>
+      <button class="botao" id="botao-entrar" type="submit">Entrar</button>
+    </form>
+  </main>
+
+  <div id="tela-painel" hidden>
+    <div id="aviso-demo" class="aviso-demo" hidden>Dados de demonstração: nada aqui vem de uma estação real.</div>
+    <header class="topo">
+      <h1>Estações da Rede LoRa</h1>
+      <span class="quem" id="quem"></span>
+      <button class="botao-claro" id="botao-sair" type="button">Sair</button>
+    </header>
+    <div class="painel">
+      <nav class="lista" aria-label="Estações">
+        <h2>Estações</h2>
+        <div id="estacoes"></div>
+      </nav>
+      <section class="detalhe" id="detalhe" aria-live="polite"></section>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+name: rede_lora_feed
+description: "Feed público da rede LoRa: todos os usuários participam de um grupo único e postam texto, fotos e vídeos curtos."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rede_lora:
+    path: ..
+  path_provider: ^2.1.6
+  characters: ^1.4.0
+  file_picker: ^13.3.3
+  video_player: ^2.14.1
+  connectivity_plus: ^7.0.0
+  mqtt_client: ^10.11.0
+  flutter_image_compress: ^2.4.0
+  video_compress: ^3.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+# O jni 1.2.0 não entende os nomes de classe gerados pelo path_provider_android 2.3.1
+# (o app abria com tela preta: ClassNotFoundException "Landroid/content/Context;").
+# Mesmas versões do app de conversas, que funciona.
+dependency_overrides:
+  jni: 1.1.2
+  jni_flutter: 1.0.4+1

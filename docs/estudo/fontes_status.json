@@ -1,0 +1,526 @@
+{
+ "progit": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"blob\" encontrado"
+ },
+ "gitdocs": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"commit\" encontrado"
+ },
+ "arduino": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"digitalWrite\" encontrado"
+ },
+ "cppref": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"integer\" encontrado"
+ },
+ "esp32s3ds": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Xtensa\" encontrado"
+ },
+ "espidf": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"SPI\" encontrado"
+ },
+ "espidf_sleep": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Deep-sleep\" encontrado"
+ },
+ "espidf_adc": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"ADC\" encontrado"
+ },
+ "heltec_v3": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"V3\" encontrado"
+ },
+ "platformio": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"platformio.ini\" encontrado"
+ },
+ "pio_test": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Unit\" encontrado"
+ },
+ "freertos": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"task\" encontrado"
+ },
+ "freertos_queue": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"queue\" encontrado"
+ },
+ "sx1262": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"SX1262\" encontrado"
+ },
+ "lora_basics": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"LoRa\" encontrado"
+ },
+ "lora_airtime": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"LoRa\" encontrado"
+ },
+ "lorawan_spec": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"LoRaWAN\" encontrado"
+ },
+ "btcore": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Core\" encontrado"
+ },
+ "nimble": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"NimBLE\" encontrado"
+ },
+ "rfc7748": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"X25519\" encontrado"
+ },
+ "rfc8439": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"ChaCha20\" encontrado"
+ },
+ "xchacha": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"XChaCha20\" encontrado"
+ },
+ "rfc7693": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"BLAKE2\" encontrado"
+ },
+ "rfc9106": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Argon2\" encontrado"
+ },
+ "rfc5869": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"HKDF\" encontrado"
+ },
+ "rfc8032": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Ed25519\" encontrado"
+ },
+ "monocypher": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"crypto_\" encontrado"
+ },
+ "mqtt311": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Remaining Length\" encontrado"
+ },
+ "mqtt5": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Remaining Length\" encontrado"
+ },
+ "emqx": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"EMQX\" encontrado"
+ },
+ "mosquitto": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Mosquitto\" encontrado"
+ },
+ "rfc8446": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"key_share\" encontrado"
+ },
+ "rfc5280": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"certification path\" encontrado"
+ },
+ "rfc2104": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"HMAC\" encontrado"
+ },
+ "docker": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"container\" encontrado"
+ },
+ "dockerfile": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"FROM\" encontrado"
+ },
+ "compose": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"services\" encontrado"
+ },
+ "cgroups": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"cgroup\" encontrado"
+ },
+ "cftunnel": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"tunnel\" encontrado"
+ },
+ "cfquick": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"trycloudflare\" encontrado"
+ },
+ "rfc9110": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Content-Length\" encontrado"
+ },
+ "rfc1035": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"TTL\" encontrado"
+ },
+ "rfc6598": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"100.64.0.0/10\" encontrado"
+ },
+ "ipfs": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"CID\" encontrado"
+ },
+ "kubo_rpc": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"api/v0\" encontrado"
+ },
+ "multihash": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"multihash\" encontrado"
+ },
+ "kademlia": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"XOR\" encontrado"
+ },
+ "dart": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Dart\" encontrado"
+ },
+ "dart_async": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"async\" encontrado"
+ },
+ "flutter": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"widget\" encontrado"
+ },
+ "flutter_perf": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"frame\" encontrado"
+ },
+ "fbp": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"flutter_blue_plus\" encontrado"
+ },
+ "firestore": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"document\" encontrado"
+ },
+ "fsrules": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"rules\" encontrado"
+ },
+ "fbauth": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Authentication\" encontrado"
+ },
+ "fbhosting": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Hosting\" encontrado"
+ },
+ "rfc7519": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"JWT\" encontrado"
+ },
+ "mdn_js": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"JavaScript\" encontrado"
+ },
+ "mdn_svg": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"SVG\" encontrado"
+ },
+ "mdn_dom": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"DOM\" encontrado"
+ },
+ "pyhttp": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"BaseHTTPRequestHandler\" encontrado"
+ },
+ "meshtastic": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Meshtastic\" encontrado"
+ },
+ "reticulum": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Reticulum\" encontrado"
+ },
+ "meshcore": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"MeshCore\" encontrado"
+ },
+ "ttn": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"LoRaWAN\" encontrado"
+ },
+ "signal": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Double Ratchet\" encontrado"
+ },
+ "noise": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Noise\" encontrado"
+ },
+ "supabase": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Supabase\" encontrado"
+ },
+ "pocketbase": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"PocketBase\" encontrado"
+ },
+ "syncthing": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Syncthing\" encontrado"
+ },
+ "tailscale": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Tailscale\" encontrado"
+ },
+ "espnow": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"ESP-NOW\" encontrado"
+ },
+ "podman": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Podman\" encontrado"
+ },
+ "rn": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"React Native\" encontrado"
+ },
+ "rfc7252": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"CoAP\" encontrado"
+ },
+ "rfc3629": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"UTF-8\" encontrado"
+ },
+ "ieee754": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"binary32\" encontrado"
+ },
+ "wiki_lora": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"chirp\" encontrado"
+ },
+ "wiki_aloha": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"throughput\" encontrado"
+ },
+ "wiki_birthday": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"birthday\" encontrado"
+ },
+ "wiki_curve25519": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Montgomery\" encontrado"
+ },
+ "wiki_rm": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"utilization\" encontrado"
+ },
+ "wiki_friis": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Friis\" encontrado"
+ },
+ "mercurial": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Mercurial\" encontrado"
+ },
+ "fossil": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Fossil\" encontrado"
+ },
+ "pijul": {
+  "status": "NÃO_VERIFICADO",
+  "nota": "HTTP 403"
+ },
+ "ocw6002": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Circuits\" encontrado"
+ },
+ "aac": {
+  "status": "NÃO_VERIFICADO",
+  "nota": "HTTP 403"
+ },
+ "ngspice": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"ngspice\" encontrado"
+ },
+ "rpipico": {
+  "status": "NÃO_VERIFICADO",
+  "nota": "HTTP 403"
+ },
+ "rak": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"RAK\" encontrado"
+ },
+ "arduino_cli": {
+  "status": "NÃO_VERIFICADO",
+  "nota": "HTTP 200 mas o termo \"Arduino CLI\" não apareceu (página dinâmica ou mudou)"
+ },
+ "espidf_build": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"CMake\" encontrado"
+ },
+ "zephyr": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Zephyr\" encontrado"
+ },
+ "cmake": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"CMake\" encontrado"
+ },
+ "unity": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Unity\" encontrado"
+ },
+ "semver": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Semantic\" encontrado"
+ },
+ "espidf_part": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Partition\" encontrado"
+ },
+ "esptool": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"esptool\" encontrado"
+ },
+ "nats": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"NATS\" encontrado"
+ },
+ "openssl_sclient": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"s_client\" encontrado"
+ },
+ "letsencrypt": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Encrypt\" encontrado"
+ },
+ "mbedtls": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Mbed\" encontrado"
+ },
+ "wireguard": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"WireGuard\" encontrado"
+ },
+ "ngrok": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"ngrok\" encontrado"
+ },
+ "rfc4632": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"CIDR\" encontrado"
+ },
+ "rfc1918": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Private\" encontrado"
+ },
+ "oci": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"image\" encontrado"
+ },
+ "kubernetes": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Kubernetes\" encontrado"
+ },
+ "systemd": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Restart\" encontrado"
+ },
+ "namespaces": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"namespace\" encontrado"
+ },
+ "cid_spec": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"CID\" encontrado"
+ },
+ "wiki_base58": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Base58\" encontrado"
+ },
+ "wiki_merkle": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Merkle\" encontrado"
+ },
+ "bittorrent": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"BitTorrent\" encontrado"
+ },
+ "minio": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"MinIO\" encontrado"
+ },
+ "dart_isolates": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"isolate\" encontrado"
+ },
+ "flutter_arch": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"widget\" encontrado"
+ },
+ "kotlin": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Kotlin\" encontrado"
+ },
+ "android_ble": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"GATT\" encontrado"
+ },
+ "flutter_test": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"test\" encontrado"
+ },
+ "fsquota": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"quota\" encontrado"
+ },
+ "fsbilling": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"read\" encontrado"
+ },
+ "adminsdk": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Admin\" encontrado"
+ },
+ "mdn_fetch": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"fetch\" encontrado"
+ },
+ "mdn_modules": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"module\" encontrado"
+ },
+ "d3": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"D3\" encontrado"
+ },
+ "chartjs": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Chart\" encontrado"
+ },
+ "wiki_ls": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"slope\" encontrado"
+ },
+ "wiki_welford": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"Welford\" encontrado"
+ },
+ "owasp_xss": {
+  "status": "VERIFICADO",
+  "nota": "HTTP 200; termo \"XSS\" encontrado"
+ }
+}

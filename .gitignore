@@ -1,0 +1,14 @@
+# PlatformIO
+.pio/
+.vscode/
+# Flutter/Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+# Python
+__pycache__/
+# Kotlin (arquivos temporários da compilação Android)
+.kotlin/

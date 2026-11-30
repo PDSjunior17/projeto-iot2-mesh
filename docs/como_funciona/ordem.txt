@@ -1,0 +1,9 @@
+etiqueta: Documentação técnica
+titulo: Como funciona a Rede LoRa
+subtitulo: O caminho de uma mensagem, o aplicativo e as tecnologias, do rádio ao painel.
+rodape: Projeto de Internet das Coisas · Rede LoRa de mensagens assíncronas
+01_visao.md
+02_mensagem.md
+03_aplicativo.md
+04_tecnologias.md
+05_limites.md

@@ -1,0 +1,17 @@
+# Anunciador do endereço do servidor de arquivos, reiniciando sozinho.
+#   cp exemplo.env .env   (preencha)
+#   ./iniciar.sh
+#   docker compose logs -f
+services:
+  anunciador:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    # Rede do computador: é por onde se chega às métricas do cloudflared (localhost:20241).
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: { max-size: "2m", max-file: "3" }

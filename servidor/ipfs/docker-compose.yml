@@ -1,0 +1,31 @@
+# Servidor de arquivos da rede LoRa: um nó IPFS (kubo) e uma API pequena na frente.
+#   cp exemplo.env .env   (e troque o TOKEN)
+#   docker compose up -d
+#   ./testar.sh
+# Só a porta 8090 (API) fica exposta; o kubo só é acessível pela API.
+services:
+  ipfs:
+    image: ipfs/kubo:v0.32.1
+    restart: unless-stopped
+    environment:
+      - IPFS_PROFILE=server
+    volumes:
+      - ./dados:/data/ipfs
+    # Porta 4001 (rede IPFS pública): descomente para os arquivos ficarem
+    # acessíveis por outros nós IPFS. O conteúdo já sobe cifrado.
+    # ports:
+    #   - "4001:4001"
+  api:
+    build: ./api
+    restart: unless-stopped
+    depends_on:
+      - ipfs
+    environment:
+      - KUBO=http://ipfs:5001
+      - TOKEN=${TOKEN:?defina TOKEN no arquivo .env}
+      - MAX_MB=${MAX_MB:-200}
+      - RETENCAO_DIAS=${RETENCAO_DIAS:-30}
+    volumes:
+      - ./indice:/indice
+    ports:
+      - "8090:8090"

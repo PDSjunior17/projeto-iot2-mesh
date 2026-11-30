@@ -1,0 +1,12 @@
+name: anunciador_rede_lora
+description: Anuncia por MQTT (mensagem retida) o endereço do servidor de arquivos, para o aplicativo do feed achá-lo sozinho.
+publish_to: none
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  mqtt_client: ^10.14.0
+
+dev_dependencies:
+  test: any

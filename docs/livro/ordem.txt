@@ -1,0 +1,32 @@
+# Ordem do guia. Tipos: texto (sem numeração), parte, capitulo, apendice.
+texto: 00_apresentacao.md
+parte: PARTE I|A rede|O problema, o rádio LoRa, o protocolo da rede em malha e o Bluetooth que liga o usuário ao nó.
+capitulo: 01_visao_geral.md
+capitulo: 02_plataforma.md
+capitulo: 03_radio_lora.md
+capitulo: 04_rede_protocolo.md
+capitulo: 05_ble.md
+parte: PARTE II|Segurança e dados|Como a mensagem é protegida de ponta a ponta, comprimida e dividida em blocos.
+capitulo: 06_criptografia.md
+capitulo: 07_compressao_fragmentacao.md
+parte: PARTE III|Software|O firmware do nó, as bibliotecas, o aplicativo e a estratégia de testes com simulador.
+capitulo: 08_firmware_no.md
+capitulo: 09_bibliotecas_app.md
+capitulo: 10_testes.md
+parte: PARTE IV|Internet e nuvem|MQTT e TLS, arquivos por IPFS, Firebase e a estação de monitoramento.
+capitulo: 11_mqtt_tls.md
+capitulo: 12_ipfs_docker.md
+capitulo: 13_firebase.md
+capitulo: ../estacao_monitoramento.md
+parte: PARTE V|Montar e operar|Refazer o projeto do zero e mantê-lo funcionando com segurança.
+capitulo: ../guia_implantacao.md
+capitulo: 16_seguranca_operacao.md
+parte: PARTE VI|Evoluir|Receitas para estender o projeto e projetos de desenho para o que ainda não existe.
+capitulo: 17_desenvolver_mais.md
+parte: APÊNDICES|Consulta|Glossário, comandos, fórmulas, mapa do repositório, respostas dos exercícios e referências.
+apendice: A_glossario.md
+apendice: B_comandos.md
+apendice: C_formulas.md
+apendice: D_repositorio.md
+apendice: E_gabarito.md
+apendice: F_referencias.md

@@ -6,16 +6,15 @@ on:
       - main
     # Opcional: Só roda a action se houver mudança na pasta do app
     paths:
-      - 'interfaces/**'
+      - 'flutter/**'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     
-    # IMPORTANTE: Altere "interfaces/seu_app" para o nome real da pasta onde está o projeto Flutter
     defaults:
       run:
-        working-directory: ./interfaces/app_mobile/ 
+        working-directory: ./flutter/rede_lora/example 
 
     steps:
       - name: Checkout repository
@@ -43,4 +42,4 @@ jobs:
         with:
           name: app-release
           # O caminho aqui também precisa refletir a pasta interfaces
-          path: interfaces/app_mobile/build/app/outputs/flutter-apk/app-release.apk
+          path: flutter/rede_lora/example/build/app/outputs/flutter-apk/app-release.apk

@@ -1,0 +1,169 @@
+{
+  "versao": 1,
+  "validos": [
+    {
+      "nome": "mensagem_texto_nivel0",
+      "idi": 0,
+      "flags": 0,
+      "ttl": 7,
+      "msg_id": 305419896,
+      "destino": 2,
+      "remetente": 1,
+      "dados": "4f6c612072656465",
+      "hex": "00077856341202000000010000004f6c612072656465"
+    },
+    {
+      "nome": "mensagem_grupo_comprimida",
+      "idi": 0,
+      "flags": 12,
+      "ttl": 3,
+      "msg_id": 2712847316,
+      "destino": 3405691582,
+      "remetente": 48879,
+      "dados": "f348cd",
+      "hex": "0c03d4c3b2a1bebafecaefbe0000f348cd"
+    },
+    {
+      "nome": "bloco",
+      "idi": 1,
+      "flags": 0,
+      "ttl": 7,
+      "msg_id": 16909060,
+      "bloco": 2,
+      "dados": "000102030405",
+      "hex": "20070403020102000102030405"
+    },
+    {
+      "nome": "cabecalho_nivel1",
+      "idi": 2,
+      "flags": 16,
+      "ttl": 7,
+      "msg_id": 16909060,
+      "destino": 16,
+      "remetente": 32,
+      "n_blocos": 3,
+      "hex": "500704030201100000002000000003"
+    },
+    {
+      "nome": "ipfs",
+      "idi": 3,
+      "flags": 16,
+      "ttl": 7,
+      "msg_id": 65535,
+      "destino": 2,
+      "remetente": 1,
+      "dados": "1220abababababababababababababababababababababababababababababababab",
+      "hex": "7007ffff000002000000010000001220abababababababababababababababababababababababababababababababab"
+    },
+    {
+      "nome": "ack",
+      "idi": 4,
+      "flags": 0,
+      "ttl": 7,
+      "msg_id": 305419896,
+      "hex": "800778563412"
+    },
+    {
+      "nome": "nack",
+      "idi": 5,
+      "flags": 0,
+      "ttl": 1,
+      "msg_id": 16909060,
+      "faltando": [
+        0,
+        9,
+        254,
+        255
+      ],
+      "hex": "a0010403020101020000000000000000000000000000000000000000000000000000000000c0"
+    },
+    {
+      "nome": "presenca",
+      "idi": 6,
+      "flags": 0,
+      "ttl": 1,
+      "msg_id": 2712847316,
+      "hex": "c001d4c3b2a1"
+    },
+    {
+      "nome": "resumo",
+      "idi": 7,
+      "flags": 0,
+      "ttl": 1,
+      "msg_id": 2712847316,
+      "parte": 0,
+      "total_partes": 3,
+      "n_pendentes": 2,
+      "dados": "111111112222222233333333",
+      "hex": "e001d4c3b2a10202111111112222222233333333"
+    },
+    {
+      "nome": "resumo_vazio",
+      "idi": 7,
+      "flags": 0,
+      "ttl": 1,
+      "msg_id": 9,
+      "parte": 0,
+      "total_partes": 1,
+      "n_pendentes": 0,
+      "hex": "e001090000000000"
+    }
+  ],
+  "invalidos": [
+    {
+      "nome": "vazio",
+      "hex": ""
+    },
+    {
+      "nome": "resumo_curto",
+      "hex": "e00101000000"
+    },
+    {
+      "nome": "resumo_id_cortado",
+      "hex": "e0010500000000000102"
+    },
+    {
+      "nome": "resumo_pendentes_demais",
+      "hex": "e00105000000000201000000"
+    },
+    {
+      "nome": "resumo_parte_fora",
+      "hex": "e001050000003100"
+    },
+    {
+      "nome": "ack_curto",
+      "hex": "8007010000"
+    },
+    {
+      "nome": "ack_id_zero",
+      "hex": "800700000000"
+    },
+    {
+      "nome": "presenca_longa",
+      "hex": "c0010500000000"
+    },
+    {
+      "nome": "cabecalho_zero_blocos",
+      "hex": "400705000000010000000200000000"
+    },
+    {
+      "nome": "bloco_sem_dados",
+      "hex": "20070500000000"
+    },
+    {
+      "nome": "pacote_grande",
+      "hex": "000705000000010000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "nome": "nack_curto",
+      "hex": "a0010500000002000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "compressao": [
+    {
+      "nome": "texto_repetido",
+      "texto": "A rede LoRa entrega mensagens assincronas. A rede LoRa entrega mensagens assincronas. A rede LoRa entrega mensagens assincronas. A rede LoRa entrega mensagens assincronas. A rede LoRa entrega mensagens assincronas. A rede LoRa entrega mensagens assincronas. A rede LoRa entrega mensagens assincronas. A rede LoRa entrega mensagens assincronas. ",
+      "deflate_cru": "7354284a4d4955f0c90f4a5448cd2b294a4d4f54c84dcd2b4e4c07120a89c5c59979c945f97989c57a0a8ea34a89570a00"
+    }
+  ]
+}

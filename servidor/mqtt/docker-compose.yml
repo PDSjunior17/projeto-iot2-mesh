@@ -1,0 +1,14 @@
+# Servidor MQTT que liga os "nós de internet" de regiões diferentes.
+#   ./preparar.sh meu.dominio.com        (uma vez: certificados)
+#   ./usuario.sh no1 campus              (um usuário por nó; pede a senha)
+#   docker compose up -d
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "8883:8883"   # TLS (use esta na internet)
+      # - "1883:1883" # sem TLS: só para testes na rede local
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./dados:/mosquitto/dados

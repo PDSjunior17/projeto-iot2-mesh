@@ -1,0 +1,86 @@
+@page {
+  size: A4;
+  margin: 22mm 18mm 22mm 18mm;
+  @top-center { content: string(capitulo); font: 8.5pt "Liberation Sans", sans-serif; color: #898781; }
+  @bottom-center { content: counter(page); font: 9pt "Liberation Sans", sans-serif; color: #52514e; }
+}
+@page :first { margin: 0; @top-center { content: none; } @bottom-center { content: none; } }
+@page vazia { @top-center { content: none; } }
+
+html { font: 10.5pt/1.5 "Liberation Serif", "Times New Roman", serif; color: #111; }
+body { margin: 0; }
+
+/* capa */
+.capa { page: capa; height: 297mm; width: 210mm; box-sizing: border-box; padding: 55mm 25mm 25mm 25mm;
+  background: linear-gradient(160deg, #0d366b 0%, #2a78d6 100%); color: #fff; font-family: "Liberation Sans", sans-serif; page-break-after: always; }
+.capa .etiqueta { font-size: 11pt; letter-spacing: 3pt; text-transform: uppercase; opacity: .8; }
+.capa h1 { font-size: 36pt; line-height: 1.1; margin: 14mm 0 6mm 0; border: 0; color: #fff; page-break-before: avoid; string-set: none; }
+.capa .sub { font-size: 15pt; opacity: .92; line-height: 1.35; max-width: 140mm; }
+.capa .rodape { position: absolute; bottom: 25mm; left: 25mm; right: 25mm; font-size: 10pt; opacity: .85; line-height: 1.5; }
+.capa svg { margin-top: 20mm; }
+
+/* títulos */
+h1, h2, h3, h4 { font-family: "Liberation Sans", sans-serif; color: #0b0b0b; line-height: 1.25; }
+h1 { font-size: 24pt; margin: 0 0 8mm 0; padding-bottom: 3mm; border-bottom: 2px solid #2a78d6; page-break-before: always; string-set: capitulo content(); }
+h1 .num { color: #2a78d6; }
+h2 { font-size: 15pt; margin: 9mm 0 3mm 0; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 6mm 0 2mm 0; page-break-after: avoid; color: #184f95; }
+h4 { font-size: 10.5pt; margin: 4mm 0 1mm 0; page-break-after: avoid; }
+.parte { page-break-before: always; height: 230mm; display: flex; flex-direction: column; justify-content: center; font-family: "Liberation Sans", sans-serif; string-set: capitulo ""; }
+.parte .p { font-size: 13pt; letter-spacing: 3pt; text-transform: uppercase; color: #2a78d6; }
+.parte .t { font-size: 30pt; font-weight: bold; margin: 4mm 0; line-height: 1.15; }
+.parte .d { font-size: 12pt; color: #52514e; max-width: 130mm; line-height: 1.45; }
+.parte + h1 { page-break-before: always; }
+
+p { margin: 0 0 3mm 0; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm 0; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+a { color: #184f95; text-decoration: none; }
+strong { font-weight: bold; }
+blockquote { margin: 3mm 0; padding: 2mm 4mm; border-left: 3px solid #c3c2b7; color: #52514e; background: #f7f6f2; }
+hr { border: 0; border-top: 1px solid #d9d8d2; margin: 5mm 0; }
+
+/* código */
+code { font-family: "Liberation Mono", monospace; font-size: 8.8pt; background: #f2f1ee; padding: 0 1.2mm; border-radius: 1mm; }
+pre { font-family: "Liberation Mono", monospace; font-size: 8pt; line-height: 1.35; background: #f6f5f2; border: 1px solid #e1e0d9; border-radius: 2mm;
+  padding: 2.5mm 3mm; margin: 0 0 4mm 0; white-space: pre-wrap; word-wrap: break-word; page-break-inside: auto; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.codehilite { margin: 0 0 4mm 0; }
+.codehilite pre { margin: 0; }
+
+/* tabelas */
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm 0; font-family: "Liberation Sans", sans-serif; font-size: 8.8pt; page-break-inside: auto; }
+th { background: #eaf2fc; text-align: left; font-weight: bold; }
+th, td { border: 1px solid #d3d2cb; padding: 1.4mm 2mm; vertical-align: top; }
+tr { page-break-inside: avoid; }
+td code, th code { font-size: 8pt; word-break: break-all; }
+
+/* figuras */
+figure.fig { margin: 4mm 0 5mm 0; padding: 0; page-break-inside: avoid; }
+figure.fig svg { display: block; width: 100%; height: auto; border: 1px solid #e1e0d9; border-radius: 2mm; background: #fff; }
+figure.fig figcaption { font-family: "Liberation Sans", sans-serif; font-size: 8.5pt; color: #52514e; margin-top: 1.5mm; text-align: center; }
+
+/* caixas */
+.admonition { margin: 3mm 0 4mm 0; padding: 2.5mm 4mm; border-radius: 2mm; border-left: 4px solid #2a78d6; background: #eaf2fc; font-family: "Liberation Sans", sans-serif; font-size: 9.2pt; page-break-inside: avoid; }
+.admonition p { margin: 0 0 1.5mm 0; text-align: left; hyphens: manual; }
+.admonition-title { font-weight: bold; margin: 0 0 1mm 0; color: #184f95; }
+.admonition.aviso { border-left-color: #eb6834; background: #fdefe9; }
+.admonition.aviso .admonition-title { color: #b8441a; }
+.admonition.perigo { border-left-color: #e34948; background: #fdecec; }
+.admonition.perigo .admonition-title { color: #b42323; }
+.admonition.exercicio { border-left-color: #6250d6; background: #f1eefc; }
+.admonition.exercicio .admonition-title { color: #4a3aa7; }
+.admonition.dica { border-left-color: #1baf7a; background: #e6f6ef; }
+.admonition.dica .admonition-title { color: #0b6b49; }
+.admonition.fonte { border-left-color: #898781; background: #f2f1ee; font-size: 8.6pt; }
+
+/* sumário */
+.sumario h1 { page-break-before: always; border: 0; }
+.sumario ul { list-style: none; padding: 0; margin: 0; }
+.sumario li { margin: 0; font-family: "Liberation Sans", sans-serif; }
+.sumario li.n1 { margin-top: 2.6mm; font-weight: bold; font-size: 10.5pt; }
+.sumario li.n2 { padding-left: 7mm; font-size: 9pt; color: #333; }
+.sumario li.parte-i { margin-top: 5mm; font-size: 8.5pt; letter-spacing: 1.5pt; text-transform: uppercase; color: #2a78d6; font-weight: bold; }
+.sumario a { color: inherit; display: block; }
+.sumario a::after { content: leader('.') " " target-counter(attr(href), page); }
+.sumario li.parte-i a::after { content: none; }

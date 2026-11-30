@@ -1,0 +1,19 @@
+name: rede_lora
+description: "Cliente da rede de mensagens assíncronas LoRa (protocolo, compressão, blocos e BLE)."
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.4
+  flutter: ">=1.17.0"
+
+dependencies:
+  cryptography: ^2.9.0
+  flutter:
+    sdk: flutter
+  flutter_blue_plus: ^2.3.14
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

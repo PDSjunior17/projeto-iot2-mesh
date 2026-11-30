@@ -1,0 +1,31 @@
+texto: 00_apresentacao.md
+parte: Parte I|Fundamentos|Ferramentas, eletrônica, programação de microcontroladores e sistemas embarcados.
+modulo: m01_git.md
+modulo: m02_eletronica.md
+modulo: m03_cpp.md
+modulo: m04_esp32.md
+modulo: m05_platformio.md
+modulo: m06_freertos.md
+parte: Parte II|Rádio e comunicação|LoRa, Bluetooth de baixa energia e criptografia.
+modulo: m07_lora.md
+modulo: m08_ble.md
+modulo: m09_cripto.md
+parte: Parte III|Internet e servidores|MQTT, TLS, contêineres, redes e túneis, armazenamento por conteúdo.
+modulo: m10_mqtt.md
+modulo: m11_tls.md
+modulo: m12_docker.md
+modulo: m13_rede_cloudflare.md
+modulo: m14_ipfs.md
+parte: Parte IV|Aplicativo e painel|Dart e Flutter, Firebase e JavaScript.
+modulo: m15_dart_flutter.md
+modulo: m16_firebase.md
+modulo: m17_javascript_painel.md
+parte: Parte V|Integração|Projeto integrador.
+modulo: m18_integrador.md
+parte: Apêndices|Material de apoio|Matemática, bancada, glossário, linha de comando, regulamentação e catálogo.
+apendice: apendice_a_matematica.md
+apendice: apendice_b_bancada.md
+apendice: apendice_c_glossario.md
+apendice: apendice_d_linha_de_comando.md
+apendice: apendice_e_regulamentacao.md
+apendice: apendice_f_catalogo.md
