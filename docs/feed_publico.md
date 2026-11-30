@@ -66,11 +66,3 @@ Estilo Twitter/X: tema claro e escuro (acompanha o do celular), azul de destaque
    `flutter build apk --release --dart-define=MQTT_USUARIO=feed --dart-define=MQTT_SENHA=...`
    Sem isso, preencha usuário e senha na tela de perfil.
 
-## Agentes simulados (`servidor/agentes/`)
-
-Seis usuários simulados (Marina, Seu Jorge, Profa. Helena, Caio, Dani, Rafa) para testar a usabilidade sem precisar de gente. Eles se conectam ao MQTT como um nó de internet falso (ID `A6E0FF01`), leem o grupo do feed e publicam no mesmo grupo (IDs `A6E00001` a `A6E00006`). As falas vêm do Claude (`claude -p`, modelo haiku), uma chamada por vez.
-
-- Respondem a pessoas reais em poucos segundos (às vezes duas respondem), conversam entre si por alguns turnos e puxam assunto novo quando o feed fica parado (cerca de 1 por minuto, ajustável com `INTERVALO`).
-- De vez em quando anexam uma das 8 fotos ou 2 vídeos de teste (`ferramentas/gerar_midias.py`), enviados ao servidor de arquivos como o aplicativo faz. Fotos enviadas por pessoas são baixadas e os agentes olham a imagem.
-- `./iniciar.sh` liga em segundo plano, `./parar.sh` desliga, log em `estado/agentes.log`. Precisa do `.env` (modelo em `exemplo.env`) e do `claude` logado.
-- Os posts entram nos nós de internet e são retransmitidos no rádio LoRa local: com os agentes ligados o rádio do laboratório recebe tráfego contínuo. Cada chamada ao Claude gasta da sua cota.

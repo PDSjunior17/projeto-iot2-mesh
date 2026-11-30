@@ -22,10 +22,10 @@ o destinatário aparecer, entregam por BLE e propagam a confirmação (ACK).
 | `arduino/RedeLoRa/` | biblioteca C++ Arduino: protocolo (compartilhado com o nó) e cliente BLE para ESP32 |
 | `firmware_usuario/` | projeto PlatformIO que grava o exemplo `chat_serial` num ESP32 |
 | `flutter/rede_lora/` | biblioteca Dart/Flutter (Android, Linux) + aplicativo de mensagens em `example/` |
-| `servidor/` | servidores em Docker: MQTT (nó de internet), IPFS (arquivos) e o **receptor** das estações (grava no Firestore) |
-| `site/` | site das estações (Firebase Hosting): login, estações e gráficos em tempo real |
+| `servidor/` | servidores em Docker: MQTT (nó de internet), IPFS (arquivos) e anunciador do servidor de arquivos |
 | `test_vectors/` | pacotes de referência usados pelos testes C++ e Dart |
 | `tools/` | gerador dos vetores e teste de bancada automatizado |
+| `Libraries/` | biblioteca de compressão e envio de blocos por BLE (Charles), ainda não integrada ao protocolo; ver `docs/revisao_biblioteca_charles.md` |
 | `docs/` | documentação |
 
 ## Começo rápido
@@ -45,9 +45,6 @@ cd flutter/rede_lora/example && flutter run -d linux
 cd servidor/mqtt && docker compose up -d && ./testar.sh
 cd servidor/ipfs && docker compose up -d --build && ./testar.sh
 
-# estação de monitoramento: receptor (Docker) e site (Firebase)
-cd servidor/receptor && cp exemplo.env .env && ./iniciar.sh
-
 # testes (sem hardware)
 cd firmware_no && pio test -e native     # inclui o simulador da rede
 cd flutter/rede_lora && flutter test
@@ -55,6 +52,15 @@ python3 tools/teste_bancada.py           # 2 nós + 1 usuário ligados no USB
 ```
 
 Resultados e o que ainda não foi testado: [docs/testes.md](docs/testes.md).
+
+## Pendente para o grupo: nuvem e Firebase
+
+O **receptor** das estações (MQTT → Firestore) e o **site** de monitoramento (Firebase Hosting) ainda
+não estão neste repositório: o grupo vai desenvolvê-los. O projeto de referência e o que cada parte
+deve fazer estão em [docs/estacao_monitoramento.md](docs/estacao_monitoramento.md) e
+[docs/equipe_estacao.md](docs/equipe_estacao.md); os servidores na AWS, em
+[docs/aws/integracao_aws.md](docs/aws/integracao_aws.md). Os trechos desses documentos que citam
+`servidor/receptor` e `site/` descrevem o que precisa ser feito.
 
 ## Documentação
 

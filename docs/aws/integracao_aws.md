@@ -365,8 +365,7 @@ A conta nova pode ter créditos ou nível gratuito. Verifique no console.
 ## 6. Pendências que afetam a migração
 
 - **Git.** O repositório **não tem remote configurado**; nada está no GitHub.
-  Há alterações não commitadas, inclusive `servidor/anunciador/` e
-  `servidor/agentes/`, que não estão no git. Antes de copiar a configuração
+  Há alterações não commitadas, inclusive `servidor/anunciador/`, que não estava no git. Antes de copiar a configuração
   para a nuvem, faça commit (ou ao menos guarde uma cópia). Lista completa em
   `docs/pendencias_projeto.md`.
 - **Pacote de criptografia.** Confirme que `servidor/receptor` e

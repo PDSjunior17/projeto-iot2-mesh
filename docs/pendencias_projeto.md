@@ -22,7 +22,6 @@ cada parte estão nos documentos citados em cada seção.
 | `flutter/rede_lora/feed/` | novo | commitar (aplicativo alternativo) |
 | `flutter/rede_lora_v2/` | novo | commitar depois do teste (ver seção 3) |
 | `servidor/anunciador/` | **novo, necessário para a AWS** | commitar já |
-| `servidor/agentes/` | novo | decidir se entra no repositório |
 
 - **Branches.** Está em `feed-publico`. A documentação fala em `tarefas-finais`
   (o mesmo commit). O merge na `master` é decisão sua, depois do teste.
