@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // O site só pode mudar o nome e os limites de alerta de uma estação que já existe.
+    // Todo o resto (ultima, vistoEm, leituras...) é gravado pelo receptor com a chave
+    // de serviço, que não passa por estas regras.
+    function editaSoNomeELimites() {
+      let novo = request.resource.data;
+      return novo.diff(resource.data).affectedKeys().hasOnly(['nome', 'limites'])
+        && (!('nome' in novo) || (novo.nome is string && novo.nome.size() > 0 && novo.nome.size() <= 40))
+        && (!('limites' in novo) || (novo.limites is map && novo.limites.size() <= 20));
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /estacoes/{stationId} {
+      allow read: if isAdmin();
+      allow update: if isAdmin() && editaSoNomeELimites();
+      allow create, delete: if false;
+      match /leituras/{readingId} {
+        allow read: if isAdmin();
+        allow write: if false;
+      }
+      match /mensagens/{messageId} {
+        allow read: if isAdmin();
+        allow write: if false;
+      }
+    }
+  }
+}

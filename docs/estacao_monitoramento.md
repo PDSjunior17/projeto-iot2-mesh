@@ -102,7 +102,7 @@ O simulador publica no MQTT, como um nó de internet, uma leitura da estação
 ## 3. Dados no Firestore
 
 ```
-estacoes/{ID}                  id, vistoEm, ultima{T,U,bat…}, ultimaEm, ultimaMensagem, (nome)
+estacoes/{ID}                  id, vistoEm, ultima{T,U,bat…}, ultimaEm, ultimaMensagem, (nome), (limites)
   leituras/{msgId}             recebidoEm, texto, cifrada, valores{T,U,bat…}
   mensagens/{msgId}            recebidoEm, texto, cifrada, (ilegivel)
 admins/{uid}                   autorizadoEm            ← quem pode ler o site
@@ -113,12 +113,18 @@ admins/{uid}                   autorizadoEm            ← quem pode ler o site
   documento** em vez de duplicar.
 - Uma leitura é um texto `chave=número` separado por `;`. A chave tem até 16
   caracteres (`[A-Za-z_][A-Za-z0-9_]*`). Qualquer outra forma vira "mensagem".
-- `nome` é opcional: se você acrescentar o campo à mão no console, o site mostra
-  o nome no lugar do ID.
+- `nome` e `limites` são opcionais e editados pelo site (botão "Configurar
+  estação"); o site mostra o nome no lugar do ID. `limites` tem a forma
+  `{T: {min: 10, max: 35}, bat: {min: 20}}`. O receptor precisa gravar o resumo
+  da estação com `merge` (como já faz), para não apagar esses dois campos.
 - `recebidoEm` é a hora de **chegada ao receptor**, não a da medição. Leituras
   que a rede entregou com atraso aparecem na hora em que chegaram. Para ter a
   hora da medição, a estação precisaria mandar um número de sequência e há
-  quanto tempo mediu (melhoria planejada).
+  quanto tempo mediu (melhoria planejada). O site já está pronto para isso:
+  usa `medidoEm` (Timestamp) se o receptor gravar; senão, se a leitura trouxer
+  `_idade=<segundos>`, calcula `recebidoEm − _idade`. Chaves que começam com `_`
+  (`_idade`, `_seq`) são de controle e não viram gráfico. A mudança no
+  `Estacao.h` ainda precisa ser combinada (ver `equipe_estacao.md`, seção 2.4).
 - Cada leitura gasta 2 gravações (a leitura e o resumo da estação). No plano
   gratuito (Spark) a cota diária de gravações é da ordem de 20 mil (**confira o
   valor atual** na documentação do Firebase): uma leitura por minuto de uma
@@ -135,17 +141,27 @@ Páginas estáticas em JavaScript, sem etapa de compilação, publicadas no
 | `public/config.js` | configuração do app web do Firebase e o ID do banco |
 | `public/dados.js` | acesso ao Firebase (login, estações, leituras em tempo real) ou dados de demonstração |
 | `public/grafico.js` | gráfico de linha em SVG, sem biblioteca: escala, mira, dica, teclado |
-| `public/app.js` | login, lista de estações, valores atuais, filtros de período, tabela |
+| `public/app.js` | login, lista de estações, valores atuais, filtros de período, tabela, `VARIAVEIS`, alertas e configuração da estação |
 | `firestore.rules` | regras de acesso ao banco |
 | `firebase.json`, `.firebaserc` | publicação (Hosting e regras) |
 
 - **Modo demonstração:** `…/index.html?demo` mostra dados inventados, sem login
   (com aviso na tela). Teste local: `cd site/public && python3 -m http.server 8765`.
-- **Períodos:** 6 h, 24 h, 7 e 30 dias; no máximo as 1500 leituras mais recentes
-  do período; atualização em tempo real (`onSnapshot`).
+- **Períodos:** 6 h, 24 h, 7 e 30 dias; a consulta filtra por `recebidoEm` no
+  período e traz no máximo as 1500 leituras mais recentes de cada estação;
+  atualização em tempo real (`onSnapshot`).
 - **Um gráfico por variável**, todos com um eixo só, linha de 2 px, quebrada onde
   a estação ficou muito mais tempo calada que o normal naquele trecho. A cor
-  segue a variável (`T` laranja, `U` azul, `bat` verde-água, `P` violeta).
+  segue a variável (`T` laranja, `U` azul, `bat` verde-água, `P` violeta). Em
+  "Todas as estações", cada estação é uma linha, com legenda. O eixo X é tempo
+  real; passe o mouse (ou toque, ou use ← → Home End) para ver os valores.
+- **Limites e alertas:** com uma estação selecionada, "Configurar estação" muda
+  o nome e os limites mínimo e máximo de cada variável. Quando o último valor
+  fica fora da faixa, o site mostra o alerta no topo, a estação fica vermelha
+  na lista e o gráfico mostra a faixa tracejada. Hoje o alerta é calculado no
+  navegador; alertas que avisam fora do site (e-mail, Telegram) ficam para o
+  receptor.
+- **Celular:** a lista lateral some; a estação se escolhe pela caixa "Estação".
 - **Estação "ativa" ou "sem sinal":** sem sinal se a última vez vista passou de 30 min.
 - Variáveis novas aparecem sozinhas, com o nome da chave. Para dar nome e unidade
   bonitos, acrescente-as ao objeto `VARIAVEIS` em `public/app.js`.
@@ -155,8 +171,9 @@ Páginas estáticas em JavaScript, sem etapa de compilação, publicadas no
 - A chave do `config.js` (`apiKey`) **não é segredo**: só identifica o projeto.
 - As regras (`firestore.rules`) liberam a leitura só para quem fez login **e**
   tem um documento em `/admins/<uid>`. Criar uma conta nova pelo site não dá
-  acesso. O site nunca grava: quem grava é o receptor, com a chave de serviço
-  (que ignora as regras).
+  acesso. O site só grava `nome` e `limites` de uma estação que já existe (as
+  regras recusam qualquer outro campo, criar ou apagar); as leituras e o
+  resumo são do receptor, com a chave de serviço (que ignora as regras).
 - A **chave de serviço** dá acesso total ao banco: nunca vai ao git, ao site ou
   ao chat. Se vazar, revogue no console (IAM → Contas de serviço) e gere outra.
 - Cabeçalhos do Hosting: `X-Content-Type-Options`, `X-Frame-Options: DENY`,
@@ -182,7 +199,7 @@ tudo, inclusive `--only firestore:rules`.
 
 | Sintoma | Causa provável | Como resolver |
 |---|---|---|
-| Receptor: `Firestore 404 … database (default) does not exist` | o banco foi criado com outro ID | veja o ID no console e ponha em `FIREBASE_BANCO` (e em `idDoBanco` no `config.js`) |
+| Receptor: `Firestore 404 … database (default) does not exist` | o banco foi criado com outro ID | veja o ID no console e ponha em `FIREBASE_BANCO` (e em `firestoreDatabaseId` no `config.js`) |
 | Receptor não confirma, log `ERRO ao gravar` | Firestore recusou (permissão, cota, rede) | leia a mensagem; a leitura não se perde, a rede reenvia |
 | Simulador: `SEM CONFIRMACAO em 20 s` | receptor parado, `REDE` ou `ID_RECEPTOR` diferentes | `docker compose logs`; confira o `.env` |
 | Site: "Esta conta não tem permissão" | conta fora de `/admins` | `dart run tool/autorizar.dart <uid>` |
@@ -350,7 +367,9 @@ falta de memória; uso de memória ~5 MiB).
 ## 9. O que falta
 
 - Testar com a estação real (ESP32 com `estacao_sensor`) e sensores de verdade.
-- Mandar a hora da medição (ou há quanto tempo mediu) junto com a leitura.
-- Análise e ações no receptor: limites configuráveis, alertas no site e
-  comandos de volta para a estação (`led on`, `intervalo`).
-- Nome das estações editável pelo site (hoje, só pelo console).
+- Mandar a hora da medição (ou há quanto tempo mediu) junto com a leitura:
+  falta a estação (`Estacao.h`) e o receptor; o site já entende `medidoEm` e
+  `_idade`.
+- Comandos de volta para a estação (`led on`, `intervalo`, `ler`) pelo receptor.
+- Alertas fora do site (avisar por e-mail ou mensagem), no receptor.
+- Feito em 2026-12-07: nome editável e limites com alerta no site.

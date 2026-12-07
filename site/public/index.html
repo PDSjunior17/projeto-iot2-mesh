@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a2b"><meta name="description" content="Painel de monitoramento da rede IoT LoRa.">
+  <title>RedeLoRa · Monitoramento</title><link rel="stylesheet" href="./estilo.css">
+</head>
+<body>
+  <div id="loginView" class="login-shell" hidden>
+    <div class="login-card">
+      <div class="brand-mark">⌁</div><p class="eyebrow">REDE IOT · LORA</p><h1>Monitoramento</h1>
+      <p class="muted">Entre para acompanhar suas estações e leituras.</p>
+      <form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required placeholder="seu@email.com"><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required placeholder="Sua senha"><button class="primary full" type="submit">Entrar</button><p id="loginError" class="error" role="alert"></p></form>
+      <p class="tiny muted">O acesso é restrito a contas autorizadas pelo administrador.</p>
+    </div>
+  </div>
+  <main id="appView" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">⌁</span><span>Rede<span class="brand-light">LoRa</span><small>MONITORAMENTO IOT</small></span></a>
+      <div class="side-label">VISÃO GERAL</div><button class="nav-item active" type="button"><span>◫</span> Painel</button>
+      <div class="side-label stations-label">ESTAÇÕES</div><div id="stationNav" class="station-nav"><p class="muted tiny">Carregando estações…</p></div>
+      <div class="sidebar-bottom"><div class="connection"><i id="connectionDot"></i><span id="connectionText">Conectando</span></div><button id="logoutBtn" class="logout">↪ Sair</button></div>
+    </aside>
+    <section class="main-area">
+      <header class="topbar"><div><p class="eyebrow">CENTRAL DE OPERAÇÕES</p><h1>Painel de monitoramento</h1></div><div class="top-actions"><span id="demoBadge" class="demo-badge" hidden>DEMONSTRAÇÃO</span><span id="updatedAt" class="muted tiny">Aguardando dados</span><button id="themeBtn" class="icon-btn" title="Alternar tema" aria-label="Alternar tema">◐</button></div></header>
+      <div id="demoNotice" class="notice" hidden>Você está visualizando dados demonstrativos. Nenhuma informação abaixo representa uma medição real.</div>
+      <section class="toolbar"><div><label for="periodSelect">PERÍODO</label><select id="periodSelect"><option value="6h">Últimas 6 horas</option><option value="24h" selected>Últimas 24 horas</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option></select></div><div class="mobile-only"><label for="stationSelect">ESTAÇÃO</label><select id="stationSelect"><option value="all">Todas as estações</option></select></div><div class="selected-station"><span class="muted tiny">ESTAÇÃO SELECIONADA</span><strong id="selectedStationName">Todas as estações</strong></div><button id="configBtn" class="ghost-btn" type="button" hidden>⚙ Configurar estação</button></section>
+      <section id="alertsBox" class="alerts" role="status" aria-live="polite" hidden></section>
+      <section class="metric-grid">
+        <article class="metric-card"><div class="metric-top"><span>Estações cadastradas</span><span class="metric-icon blue">⌂</span></div><strong id="metricStations">—</strong><small id="metricActive">— ativas</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Temperatura média</span><span class="metric-icon orange">℃</span></div><strong id="metricTemp">—</strong><small id="metricTempSub">Últimas leituras disponíveis</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Umidade média</span><span class="metric-icon cyan">％</span></div><strong id="metricHumidity">—</strong><small id="metricHumiditySub">Últimas leituras disponíveis</small></article>
+        <article class="metric-card"><div class="metric-top"><span>Último recebimento</span><span class="metric-icon green">↻</span></div><strong id="metricLast" class="metric-time">—</strong><small id="metricLastStation">Nenhuma leitura</small></article>
+      </section>
+      <section class="section-head"><div><p class="eyebrow">TELEMETRIA</p><h2>Variáveis monitoradas</h2></div><span id="readingCount" class="muted tiny">0 leituras</span></section>
+      <section id="chartsGrid" class="charts-grid"><div class="empty-card">Aguardando leituras das estações…</div></section>
+      <section class="section-head table-head"><div><p class="eyebrow">HISTÓRICO</p><h2>Leituras recentes</h2></div><input id="tableSearch" class="search" type="search" placeholder="Filtrar estação ou variável…" aria-label="Filtrar leituras"></section>
+      <section class="table-card"><div class="table-scroll"><table><thead><tr><th>Estação</th><th>Data da leitura</th><th>Variáveis</th><th>Mensagem</th></tr></thead><tbody id="readingsBody"><tr><td colspan="4" class="empty-cell">Nenhuma leitura no período.</td></tr></tbody></table></div></section>
+      <footer>RedeLoRa · Plataforma de monitoramento <span>Horário da medição quando a estação informa; senão, o de chegada ao receptor.</span></footer>
+    </section>
+  </main>
+  <dialog id="configDialog" class="config-dialog" aria-labelledby="configHeading">
+    <form id="configForm">
+      <header><div><p class="eyebrow" id="configHeading">CONFIGURAR ESTAÇÃO</p><h2 id="configTitle">—</h2></div><button type="button" id="configClose" class="icon-btn" aria-label="Fechar">✕</button></header>
+      <label for="configName">Nome exibido</label>
+      <input id="configName" maxlength="40" autocomplete="off" placeholder="Ex.: Estação do telhado">
+      <p class="tiny muted">Em branco, o site mostra o ID.</p>
+      <h3>Limites de alerta</h3>
+      <p class="tiny muted">O alerta aparece quando o último valor da estação fica fora da faixa. Deixe em branco para não vigiar.</p>
+      <table class="limits-table"><thead><tr><th>Variável</th><th>Mínimo</th><th>Máximo</th></tr></thead><tbody id="limitsBody"></tbody></table>
+      <p id="configError" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" id="configCancel" class="ghost-btn">Cancelar</button><button type="submit" id="configSave" class="primary">Salvar</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./app.js"></script>
+</body></html>

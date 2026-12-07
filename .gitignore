@@ -15,3 +15,12 @@ __pycache__/
 
 # Ferramentas baixadas por configurar.py
 .ferramentas/
+
+# Segredos e caches do receptor e do site (nunca no git)
+.env
+servidor/receptor/estado/
+*firebase*adminsdk*.json
+*-chave-servico*.json
+site/.firebase/
+firebase-debug.log
+firestore-debug.log

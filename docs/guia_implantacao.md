@@ -291,7 +291,7 @@ No console do Firebase:
 2. **Firestore Database → Create database.** Modo de produção (regras fechadas),
     região `southamerica-east1` (a região não muda depois). Se o console deixar
     escolher o **ID do banco**, anote-o: outro que não `(default)` exige
-    configurar `FIREBASE_BANCO` (receptor) e `idDoBanco` (site).
+    configurar `FIREBASE_BANCO` (receptor) e `firestoreDatabaseId` (site).
 3. **Authentication → Get started → E-mail/senha**, e crie **seu usuário** na aba Users.
 4. **Hosting → Get started** (basta avançar; a publicação é pela linha de comando).
 5. **Configurações do projeto → Seus apps → `</>` (Web)**: registre o app e
@@ -318,7 +318,7 @@ dart run tool/autorizar.dart                 # lista as contas (copie o uid da s
 dart run tool/autorizar.dart <uid>
 dart run tool/publicar_regras.dart
 cd ../../site
-# edite public/config.js com o firebaseConfig e o idDoBanco
+# edite public/config.js com o firebaseConfig e o firestoreDatabaseId
 GOOGLE_APPLICATION_CREDENTIALS=<chave.json> \
   npx firebase-tools@15.36.0 deploy --only hosting --project <id do projeto>
 ```

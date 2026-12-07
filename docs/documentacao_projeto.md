@@ -584,7 +584,7 @@ Uma tarefa só está pronta quando:
 | L-25 | **Barra de pinos só encaixada dá contato intermitente**: o multímetro mede 3,3 V e o cartão não responde | Primeira montagem do módulo SD (2026-11-16) | Soldar os pinos; um programa de diagnóstico que testa velocidades e ordens de fios separa "contato" de "código" |
 | L-26 | **Mudar só a frequência não isola duas placas lado a lado** (8 MHz de diferença ainda vazam pacotes) | Teste do nó de internet | Mudar também o SF para provar que a mensagem passou pela internet |
 | L-27 | **Planos gratuitos mudam**: o HiveMQ Serverless foi descontinuado enquanto o projeto era feito | Tentativa de criar o cluster | Conferir a página de preços na hora e ter alternativa (EMQX, Mosquitto próprio) |
-| L-28 | **O ID do banco Firestore pode não ser `(default)`**: o console deixa escolher | Erro 404 do receptor com o banco existente | ID configurável (`FIREBASE_BANCO`, `idDoBanco`) |
+| L-28 | **O ID do banco Firestore pode não ser `(default)`**: o console deixa escolher | Erro 404 do receptor com o banco existente | ID configurável (`FIREBASE_BANCO`, `firestoreDatabaseId`) |
 | L-29 | **A chave pública do Firebase não é segredo, a de serviço é**: quem protege os dados são as regras e a lista `/admins` | Planejamento da segurança do site | Regras fechadas; chave de serviço só no receptor e fora do git |
 | L-30 | **`docker kill` conta como parada manual**: não reinicia o contêiner | Teste de reinício do receptor | Simular queda real matando o processo por fora do Docker |
 | L-31 | **Gráfico medido antes de a grade estar completa sai encolhido** | Captura de tela do site | Montar todos os cartões e só então desenhar; redesenhar ao mudar a largura |
