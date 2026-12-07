@@ -16,6 +16,25 @@ service cloud.firestore {
         && (!('limites' in novo) || (novo.limites is map && novo.limites.size() <= 20));
     }
 
+    // Pedido de comando para uma estação. O site só cria, com estado "pendente";
+    // o receptor (chave de serviço) envia pela rede e atualiza o estado.
+    function comandoValido() {
+      let c = request.resource.data;
+      return c.keys().hasOnly(['estacao', 'texto', 'estado', 'criadoPor', 'criadoEm'])
+        && c.estacao is string && c.estacao.matches('^[0-9A-F]{8}$')
+        && exists(/databases/$(database)/documents/estacoes/$(c.estacao))
+        && c.texto is string
+        && c.texto.matches('^(ler|status|led (on|off)|intervalo [0-9]{2,5})$')
+        && c.estado == 'pendente'
+        && c.criadoPor == request.auth.uid
+        && c.criadoEm == request.time;
+    }
+
+    match /comandos/{cmdId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && comandoValido();
+      allow update, delete: if false;
+    }
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;

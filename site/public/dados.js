@@ -3,7 +3,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {
   getFirestore, collection, doc, getDoc, onSnapshot, query, orderBy, limit, where,
-  updateDoc, deleteField, Timestamp,
+  updateDoc, deleteField, Timestamp, addDoc, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('COLOQUE_') && firebaseConfig.appId && !firebaseConfig.appId.startsWith('COLOQUE_');
@@ -41,4 +41,19 @@ export function saveStationConfig(stationId, { nome, limites }) {
     nome: nome ? nome : deleteField(),
     limites: limites && Object.keys(limites).length ? limites : deleteField(),
   });
+}
+
+// Comandos para a estação (ler, status, led on/off, intervalo N). O site só cria o
+// pedido com estado "pendente"; o receptor envia pela rede e atualiza o estado:
+// enviado → entregue (ACK da estação) → respondido (com a resposta) ou erro.
+export function sendCommand(estacao, texto) {
+  return addDoc(collection(db, 'comandos'), {
+    estacao, texto, estado: 'pendente', criadoPor: auth.currentUser.uid, criadoEm: serverTimestamp(),
+  });
+}
+
+// Só filtro de igualdade: não precisa de índice composto. A ordem é feita no site.
+export function watchCommands(estacao, callback, onError) {
+  const q = query(collection(db, 'comandos'), where('estacao', '==', estacao), limit(30));
+  return onSnapshot(q, snap => callback(snap.docs.map(d => ({ id: d.id, ...d.data() }))), onError);
 }

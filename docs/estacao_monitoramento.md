@@ -60,6 +60,9 @@ Avisos de arquivo (IDI 3) são confirmados e ignorados.
 | `ARQUIVO_CHAVE` | opcional (nível 1): arquivo onde o receptor guarda a chave privada; o ID passa a vir da chave |
 | `CONTATOS` | opcional (nível 1): códigos de contato (`RL1:…`) das estações, separados por vírgula |
 | `EXIGIR_CRIPTOGRAFIA` | `sim` descarta (confirmando) o que chegar sem cifra |
+| `COMANDOS`, `COMANDOS_INTERVALO_S` | fila de comandos do site: `nao` desliga; consulta a cada 15 s por padrão |
+| `COMANDO_VALIDADE_H` | sem ACK da estação nesse tempo (24 h), o comando vira `erro` |
+| `MQTT_TLS` | `nao` só para teste com um servidor MQTT local sem TLS |
 
 Variáveis de ambiente valem mais que o arquivo `.env` (é como o Docker troca o
 caminho da chave dentro do contêiner).
@@ -87,7 +90,10 @@ dart run tool/simular_estacao.dart "T=23.0;U=63.0;bat=90"
 ```
 
 O simulador publica no MQTT, como um nó de internet, uma leitura da estação
-`000000E5` para o receptor e espera o ACK.
+`000000E5` para o receptor e espera o ACK. Com `--escutar` ele fica no ar como a
+estação: manda leituras de tempos em tempos e responde aos comandos do site.
+
+Testes do núcleo (protocolo, gravação, ACK, comandos), sem rede: `dart test`.
 
 ### Ferramentas (`servidor/receptor/tool`)
 
@@ -97,7 +103,19 @@ O simulador publica no MQTT, como um nó de internet, uma leitura da estação
 | `dart run tool/autorizar.dart` | lista as contas do Firebase Authentication e quem já está autorizado |
 | `dart run tool/autorizar.dart <uid>` | autoriza a conta a ver o site (cria `/admins/<uid>`) |
 | `dart run tool/autorizar.dart --remover <uid>` | retira a autorização |
+| `dart run tool/simular_estacao.dart --escutar` | simula a estação respondendo aos comandos do site |
 | `dart run tool/publicar_regras.dart` | publica `site/firestore.rules` pela API de regras |
+| `dart run tool/contato.dart` | mostra o ID e o código de contato do receptor (nível 1) |
+
+### Comandos para a estação
+
+O site (Configurar estação › Comandos) cria `comandos/{id}` com `estado:
+pendente`. O receptor lê a fila, grava `enviado` e publica a mensagem para a
+estação, reenviando com o mesmo `msgId` até o ACK (1, 2, 4, 8, 16 e depois a
+cada 32 min). Com o ACK, `entregue`; quando a estação responde (`ok led on`,
+`erro: …`, o status ou a leitura do `ler`), `respondido` com a `resposta`. Sem
+ACK em 24 h, `erro`. A estação só obedece ao ID que está em `ID_CENTRAL`, que tem
+de ser o do receptor. Detalhes em `servidor/receptor/README.md`.
 
 ## 3. Dados no Firestore
 
@@ -105,6 +123,7 @@ O simulador publica no MQTT, como um nó de internet, uma leitura da estação
 estacoes/{ID}                  id, vistoEm, ultima{T,U,bat…}, ultimaEm, ultimaMensagem, (nome), (limites)
   leituras/{msgId}             recebidoEm, texto, cifrada, valores{T,U,bat…}
   mensagens/{msgId}            recebidoEm, texto, cifrada, (ilegivel)
+comandos/{id}                  estacao, texto, estado, criadoPor, criadoEm, msgId, enviadoEm, entregueEm, resposta, respondidoEm
 admins/{uid}                   autorizadoEm            ← quem pode ler o site
 ```
 
@@ -367,9 +386,9 @@ falta de memória; uso de memória ~5 MiB).
 ## 9. O que falta
 
 - Testar com a estação real (ESP32 com `estacao_sensor`) e sensores de verdade.
-- Mandar a hora da medição (ou há quanto tempo mediu) junto com a leitura:
-  falta a estação (`Estacao.h`) e o receptor; o site já entende `medidoEm` e
-  `_idade`.
-- Comandos de volta para a estação (`led on`, `intervalo`, `ler`) pelo receptor.
+- Mandar a hora da medição junto com a leitura: falta só a estação mandar
+  `_idade=<s>` (`Estacao.h`, combinar antes). O receptor já grava `medidoEm` e o
+  site já usa.
 - Alertas fora do site (avisar por e-mail ou mensagem), no receptor.
-- Feito em 2026-12-07: nome editável e limites com alerta no site.
+- Feito em 2026-12-07: receptor reescrito (`servidor/receptor`), comandos de
+  volta pelo site, nome editável e limites com alerta no site.

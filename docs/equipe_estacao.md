@@ -58,8 +58,8 @@ Cada leitura é gravada em `estacoes/{ID}/leituras` e atualiza o resumo
 
 ### 2.3 Comandos (receptor → estação)
 
-Enviados de uma conta autorizada (pelo aplicativo ou por outro dispositivo),
-como mensagem de texto para o ID da estação:
+Enviados pelo site (Configurar estação › Comandos, via receptor), pelo
+aplicativo ou por outro dispositivo, como mensagem de texto para o ID da estação:
 
 | Comando | Resposta | Efeito |
 |---|---|---|

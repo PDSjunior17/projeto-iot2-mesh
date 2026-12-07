@@ -1,4 +1,4 @@
-import { isFirebaseConfigured, authState, login, logout, isAuthorized, watchStations, watchReadings, saveStationConfig } from './dados.js';
+import { isFirebaseConfigured, authState, login, logout, isAuthorized, watchStations, watchReadings, saveStationConfig, sendCommand, watchCommands } from './dados.js';
 import { drawChart } from './grafico.js';
 
 // Nome, unidade, cor e casas decimais de cada variável.
@@ -18,7 +18,7 @@ const SEM_SINAL_MS = 30 * 60e3;
 
 const $ = id => document.getElementById(id);
 const state = {
-  user: null, stations: [], readings: new Map(), unsub: new Map(),
+  user: null, stations: [], readings: new Map(), unsub: new Map(), demoCmds: {},
   selected: 'all', period: '24h', search: '',
   demo: new URLSearchParams(location.search).has('demo'),
 };
@@ -238,8 +238,64 @@ function openConfig() {
       <td><input type="number" step="any" data-lim="min" value="${lim[k]?.min ?? ''}" aria-label="Mínimo de ${esc(info.nome)}"></td>
       <td><input type="number" step="any" data-lim="max" value="${lim[k]?.max ?? ''}" aria-label="Máximo de ${esc(info.nome)}"></td></tr>`;
   }).join('');
+  $('cmdError').textContent = '';
+  openCommands(s.id);
   $('configDialog').showModal();
   $('configName').focus();
+}
+
+// ---------- comandos para a estação ----------
+
+const ESTADOS = { pendente: 'na fila', enviado: 'enviado', entregue: 'entregue', respondido: 'respondido', erro: 'erro' };
+let cmdState = { estacao: null, unsub: null, lista: [] };
+
+function openCommands(estacao) {
+  closeCommands();
+  cmdState = { estacao, unsub: null, lista: state.demo ? (state.demoCmds[estacao] ||= []) : [] };
+  renderCommands();
+  if (!state.demo) {
+    cmdState.unsub = watchCommands(estacao, lista => { cmdState.lista = lista; renderCommands(); },
+      err => { console.error(err); $('cmdError').textContent = 'Não foi possível ler os comandos: ' + (err.code === 'permission-denied' ? 'publique o firestore.rules novo.' : err.message); });
+  }
+}
+function closeCommands() { if (cmdState.unsub) cmdState.unsub(); cmdState.unsub = null; }
+
+function renderCommands() {
+  const ord = [...cmdState.lista].sort((a, b) => (stamp(b.criadoEm)?.getTime() ?? Infinity) - (stamp(a.criadoEm)?.getTime() ?? Infinity));
+  $('cmdList').innerHTML = ord.length ? ord.slice(0, 8).map(c => {
+    const quando = stamp(c.respondidoEm || c.entregueEm || c.enviadoEm || c.criadoEm);
+    return `<li><div><b>${esc(c.texto)}</b> <span class="muted tiny">${quando ? fmt(quando) : 'agora'}</span>${c.resposta ? `<span class="cmd-resp">${esc(c.resposta)}</span>` : ''}</div><span class="cmd-state ${esc(c.estado)}">${esc(ESTADOS[c.estado] || c.estado)}</span></li>`;
+  }).join('') : '<li class="muted">Nenhum comando enviado para esta estação.</li>';
+}
+
+async function issueCommand(texto) {
+  $('cmdError').textContent = '';
+  const estacao = cmdState.estacao;
+  if (!estacao) return;
+  try {
+    if (state.demo) return simulateDemoCommand(estacao, texto);
+    await sendCommand(estacao, texto);
+  } catch (err) {
+    console.error(err);
+    $('cmdError').textContent = err.code === 'permission-denied'
+      ? 'Sem permissão para mandar comandos. Publique o firestore.rules novo.'
+      : 'Não foi possível mandar o comando: ' + (err.message || err);
+  }
+}
+
+// Modo demonstração: o comando passa pelos estados sozinho, sem rede.
+function simulateDemoCommand(estacao, texto) {
+  const c = { id: String(Date.now()), estacao, texto, estado: 'pendente', criadoEm: new Date() };
+  cmdState.lista.push(c); renderCommands();
+  const s = state.stations.find(x => x.id === estacao);
+  const resp = texto === 'status' ? 'led=off;intervalo=60;enviadas=42;entregues=42'
+    : texto === 'ler' ? Object.entries(cleanValues(s?.ultima)).map(([k, v]) => `${k}=${v}`).join(';')
+    : texto.startsWith('intervalo') ? `ok ${texto}` : `ok ${texto}`;
+  const passos = [['enviado', 'enviadoEm'], ['entregue', 'entregueEm'], ['respondido', 'respondidoEm']];
+  passos.forEach(([estado, campo], i) => setTimeout(() => {
+    c.estado = estado; c[campo] = new Date(); if (estado === 'respondido') c.resposta = resp;
+    if (cmdState.estacao === estacao) renderCommands();
+  }, 900 * (i + 1)));
 }
 
 async function submitConfig(e) {
@@ -359,6 +415,13 @@ $('configBtn').addEventListener('click', openConfig);
 $('configForm').addEventListener('submit', submitConfig);
 $('configCancel').addEventListener('click', () => $('configDialog').close());
 $('configClose').addEventListener('click', () => $('configDialog').close());
+$('configDialog').addEventListener('close', closeCommands);
+document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => issueCommand(b.dataset.cmd)));
+$('cmdIntervalBtn').addEventListener('click', () => {
+  const n = Number($('cmdInterval').value);
+  if (!Number.isInteger(n) || n < 10 || n > 86400) { $('cmdError').textContent = 'O intervalo vai de 10 a 86400 segundos.'; return; }
+  issueCommand(`intervalo ${n}`);
+});
 // "sem sinal" depende do relógio: redesenha a cada minuto mesmo sem leitura nova
 setInterval(() => { if (!$('appView').hidden) scheduleRender(); }, 60e3);
 

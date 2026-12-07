@@ -51,6 +51,23 @@
       <p id="configError" class="error" role="alert"></p>
       <div class="dialog-actions"><button type="button" id="configCancel" class="ghost-btn">Cancelar</button><button type="submit" id="configSave" class="primary">Salvar</button></div>
     </form>
+    <section class="cmd-section">
+      <h3>Comandos</h3>
+      <p class="tiny muted">Vão pela rede até a estação; a resposta aparece abaixo. Se ela estiver sem sinal, o comando espera (até 24 h).</p>
+      <div class="cmd-row">
+        <button type="button" class="ghost-btn" data-cmd="status">Status</button>
+        <button type="button" class="ghost-btn" data-cmd="ler">Ler agora</button>
+        <button type="button" class="ghost-btn" data-cmd="led on">LED ligar</button>
+        <button type="button" class="ghost-btn" data-cmd="led off">LED desligar</button>
+      </div>
+      <div class="cmd-row">
+        <label for="cmdInterval" class="tiny muted">Intervalo das leituras (s)</label>
+        <input id="cmdInterval" type="number" min="10" max="86400" step="1" value="60">
+        <button type="button" class="ghost-btn" id="cmdIntervalBtn">Mudar intervalo</button>
+      </div>
+      <p id="cmdError" class="error" role="alert"></p>
+      <ul id="cmdList" class="cmd-list"></ul>
+    </section>
   </dialog>
   <script type="module" src="./app.js"></script>
 </body></html>

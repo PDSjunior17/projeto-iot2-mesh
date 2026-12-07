@@ -1,0 +1,25 @@
+# Receptor da estação de monitoramento, reiniciando sozinho.
+#   cp exemplo.env .env   (preencha)
+#   ./iniciar.sh
+#   docker compose logs -f
+services:
+  receptor:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Dentro do contêiner a chave fica neste caminho (vale mais que o .env).
+      FIREBASE_CHAVE: /app/segredos/firebase.json
+    volumes:
+      # A chave do Firebase entra só para leitura; o caminho no computador vem do .env.
+      - ${FIREBASE_CHAVE:?defina FIREBASE_CHAVE no .env}:/app/segredos/firebase.json:ro
+      # Chave do nível 1 (ARQUIVO_CHAVE=estado/chave.hex), se usada.
+      - ./estado:/app/estado
+    # Roda com o seu usuário (iniciar.sh exporta RECEPTOR_UID/RECEPTOR_GID), sem privilégios.
+    user: "${RECEPTOR_UID:-1000}:${RECEPTOR_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
