@@ -196,7 +196,7 @@ Deep sleep (dormir entre as leituras) é uma etapa posterior, prevista em
    e `Conectado ao no`.
 4. Confirme no receptor (`docker compose logs -f`, na máquina do Paulo ou na
    AWS): a leitura chega em até 1 minuto.
-5. Confirme no site (https://rede-lora.web.app, com login): a estação aparece
+5. Confirme no site (https://rede-lora-443a9.web.app, com login): a estação aparece
    com temperatura e umidade reais.
 6. Mande comandos (de outro ESP32 com `chat_serial` ou pelo aplicativo):
    `status`, `ler`, `led on`, `intervalo 30`. Confira as respostas.

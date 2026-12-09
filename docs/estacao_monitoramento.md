@@ -22,7 +22,7 @@ placa) e com sensores de verdade.
 | Estação | lê os sensores e envia `T=23.5;U=61.0;bat=87` ao ID do receptor; aceita comandos (`led on`, `intervalo 30`…) | exemplo `arduino/RedeLoRa/examples/estacao_sensor` |
 | Nó de internet | publica no MQTT tudo o que transmite no rádio e injeta no rádio o que vem do MQTT | firmware do nó, `modo = internet` ([no_internet.md](no_internet.md)) |
 | Receptor | é o **destinatário** da rede (tem um ID de usuário): monta as mensagens, descomprime, decifra, grava e **confirma a entrega** | `servidor/receptor` |
-| Firestore | banco de documentos do Firebase (projeto `rede-lora`, banco com ID `default`) | nuvem |
+| Firestore | banco de documentos do Firebase (projeto `rede-lora-443a9`, banco com ID `(default)`) | nuvem |
 | Site | lista as estações e desenha os gráficos; só lê | `site/`, publicado no Firebase Hosting |
 
 Por que um receptor, e não o Firebase falando MQTT direto: o MQTT carrega os
@@ -56,7 +56,7 @@ Avisos de arquivo (IDI 3) são confirmados e ignorados.
 | `REDE` | nome da rede: tem de ser igual ao `internet.rede` dos nós |
 | `ID_RECEPTOR` | ID de usuário em hexadecimal; as estações mandam para ele (`C0` no exemplo) |
 | `FIREBASE_CHAVE` | caminho do arquivo `.json` da chave de serviço (guarde **fora do repositório**) |
-| `FIREBASE_BANCO` | ID do banco Firestore; `(default)` é o padrão, mas o console deixa escolher outro (aqui: `default`) |
+| `FIREBASE_BANCO` | ID do banco Firestore; `(default)` é o padrão, mas o console deixa escolher outro (aqui: `(default)`) |
 | `ARQUIVO_CHAVE` | opcional (nível 1): arquivo onde o receptor guarda a chave privada; o ID passa a vir da chave |
 | `CONTATOS` | opcional (nível 1): códigos de contato (`RL1:…`) das estações, separados por vírgula |
 | `EXIGIR_CRIPTOGRAFIA` | `sim` descarta (confirmando) o que chegar sem cifra |
@@ -152,7 +152,8 @@ admins/{uid}                   autorizadoEm            ← quem pode ler o site
 ## 4. Site (`site/`)
 
 Páginas estáticas em JavaScript, sem etapa de compilação, publicadas no
-**Firebase Hosting** (`https://rede-lora.web.app`).
+**Firebase Hosting** (`https://rede-lora-443a9.web.app`). O projeto `rede-lora`
+(https://rede-lora.web.app) foi só o teste inicial.
 
 | Arquivo | Papel |
 |---|---|
@@ -205,7 +206,7 @@ Páginas estáticas em JavaScript, sem etapa de compilação, publicadas no
 cd site
 # Hosting (a chave do receptor tem permissão para isso):
 GOOGLE_APPLICATION_CREDENTIALS=<chave.json> \
-  npx firebase-tools@15.36.0 deploy --only hosting --project rede-lora
+  npx firebase-tools@15.36.0 deploy --only hosting --project rede-lora-443a9
 
 # Regras (o firebase deploy dá 403 com essa chave; use o script da API de regras):
 cd ../servidor/receptor && dart run tool/publicar_regras.dart

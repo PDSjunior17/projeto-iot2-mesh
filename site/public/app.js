@@ -9,6 +9,8 @@ const VARIAVEIS = {
   U:   { nome: 'Umidade',     unidade: '%',   cor: '#55d4df', casas: 1 },
   bat: { nome: 'Bateria',     unidade: '%',   cor: '#54d6a0', casas: 0 },
   P:   { nome: 'Pressão',     unidade: 'hPa', cor: '#b49aff', casas: 1 },
+  ir:  { nome: 'Infravermelho (1 = detectou)', unidade: '', cor: '#ff7a90', casas: 0 },
+  det: { nome: 'Detecções', unidade: '', cor: '#e8d26a', casas: 0 },
 };
 const ORDEM = Object.keys(VARIAVEIS);
 const varInfo = k => VARIAVEIS[k] || { nome: k, unidade: '', cor: '#8eb5ff', casas: 2 };
@@ -429,12 +431,26 @@ if (state.demo) startDemo();
 else if (!isFirebaseConfigured) { showLogin(); $('loginError').textContent = 'Configure as credenciais Firebase em config.js ou abra ?demo para visualizar a demonstração.'; }
 else authState(async user => {
   if (!user) { stopSubscriptions(); showLogin(); return; }
+  $('loginError').textContent = 'Entrando...';
   try {
-    if (!await isAuthorized(user.uid)) { await logout(); $('loginError').textContent = 'Esta conta não tem permissão para acessar o painel.'; return; }
+    // Banco inexistente faz o Firestore tentar para sempre: desiste em 15 s com uma mensagem.
+    const tempo = new Promise((_, falha) => setTimeout(() => falha(Object.assign(new Error('O Firestore não respondeu em 15 s'), { code: 'timeout' })), 15000));
+    if (!await Promise.race([isAuthorized(user.uid), tempo])) {
+      await logout();
+      $('loginError').textContent = `Esta conta não está autorizada (falta o documento admins/${user.uid}).`;
+      return;
+    }
+    $('loginError').textContent = '';
     state.user = user; showApp(); subscribeToData();
   } catch (err) {
     console.error(err);
-    $('loginError').textContent = 'Não foi possível validar sua autorização. Verifique as regras do Firestore.';
+    const msg = `${err?.code || ''} ${err?.message || err}`;
+    $('loginError').textContent = /does not exist|not-found|timeout|offline/i.test(msg)
+      ? 'O banco do Firestore não foi encontrado. Confira firestoreDatabaseId em config.js (no rede-lora-443a9 é "(default)").'
+      : /permission/i.test(msg)
+        ? 'Sem permissão para ler /admins: publique o firestore.rules.'
+        : 'Não foi possível validar sua autorização: ' + msg;
+    await logout().catch(() => {});
     showLogin();
   }
 });

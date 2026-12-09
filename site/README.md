@@ -2,7 +2,7 @@
 
 Aplicação estática em JavaScript (ES modules, sem etapa de compilação) para
 monitoramento das estações gravadas no Firestore pelo receptor
-(`servidor/receptor`). Publicada em https://rede-lora.web.app.
+(`servidor/receptor`). Publicada no Firebase Hosting do projeto `rede-lora-443a9` (https://rede-lora-443a9.web.app).
 Documentação completa: `docs/estacao_monitoramento.md`, seções 3 a 5.
 
 ## Recursos
@@ -18,7 +18,7 @@ Documentação completa: `docs/estacao_monitoramento.md`, seções 3 a 5.
 ## Arquivos
 | Arquivo | Papel |
 |---|---|
-| `public/config.js` | app web do Firebase (projeto `rede-lora`) e ID do banco (`default`) |
+| `public/config.js` | app web do Firebase (projeto `rede-lora-443a9`) e ID do banco (`(default)`) |
 | `public/dados.js` | Firebase: login, estações, leituras, gravação de nome/limites |
 | `public/app.js` | telas, `VARIAVEIS` (nome, unidade, cor), alertas, configuração |
 | `public/grafico.js` | gráfico de linha em SVG, sem biblioteca |
@@ -30,21 +30,30 @@ Documentação completa: `docs/estacao_monitoramento.md`, seções 3 a 5.
 cd site/public
 python3 -m http.server 8765
 # http://localhost:8765/?demo   (dados inventados, sem login)
-# http://localhost:8765/        (login real no projeto rede-lora)
+# http://localhost:8765/        (login real no projeto rede-lora-443a9)
 ```
 
 ## Publicar
-Com o seu login do Firebase (conta com acesso ao projeto `rede-lora`):
+Com o seu login do Firebase (conta com acesso ao projeto `rede-lora-443a9`):
 ```bash
 cd site
 npx firebase-tools login
-npx firebase-tools@15.36.0 deploy --only hosting,firestore:rules --project rede-lora
+npx firebase-tools@15.36.0 deploy --only hosting,firestore:rules --project rede-lora-443a9
 ```
 Publique as **regras junto**: sem elas, o botão "Salvar" da configuração dá
 "sem permissão". Com a chave de serviço do receptor, as regras saem por
 `cd ../servidor/receptor && dart run tool/publicar_regras.dart`.
 
 Autorizar uma conta a ver o painel: `cd servidor/receptor && dart run tool/autorizar.dart <uid>`.
+
+## Antes de usar o projeto `rede-lora-443a9`
+O projeto `rede-lora` foi só teste; os dados e as contas de lá não vêm junto. No `rede-lora-443a9`:
+1. Authentication > Sign-in method: E-mail/Senha ligado; crie as contas de quem vai usar o painel.
+2. Firestore criado (ID `(default)`).
+3. Receptor apontando para este projeto: chave de serviço **nova**, gerada no `rede-lora-443a9`
+   (IAM > Contas de serviço), em `FIREBASE_CHAVE`, e `FIREBASE_BANCO=(default)` no `.env`; reinicie com `./iniciar.sh`.
+4. Autorize as contas: `dart run tool/autorizar.dart <uid>` (usa a chave nova, então cria `/admins` neste projeto).
+5. Publique site e regras (seção acima) e rode `dart run tool/simular_estacao.dart` para ver a leitura chegar.
 
 ## Modelo esperado no Firestore
 - `estacoes/{ID}`: `vistoEm`, `ultima{…}`, `ultimaEm`, `ultimaMensagem`, `nome` (site), `limites` (site).
