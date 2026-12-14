@@ -6,12 +6,18 @@ Faz, nesta ordem, só o que ainda não estiver feito (pode rodar de novo à vont
   1. confere git e Python;
   2. instala o PlatformIO (num ambiente próprio em .ferramentas/) se não houver;
   3. baixa o Flutter (em .ferramentas/flutter) se não houver;
-  4. confere Docker e Android SDK (só avisa: não dá para instalar sozinho);
-  5. baixa a plataforma e as bibliotecas dos firmwares (PlatformIO);
-  6. roda `pub get` na biblioteca Dart, nos aplicativos e no anunciador;
-  7. cria os arquivos .env dos servidores, com um TOKEN aleatório;
+  4. confere Docker, Node.js e Android SDK (só avisa: não dá para instalar sozinho);
+  5. baixa a plataforma e as bibliotecas dos 4 firmwares (PlatformIO): nó Heltec,
+     nó ESP32 + SX1276, estação com display e o firmware de usuário;
+  6. roda `pub get` na biblioteca Dart, nos aplicativos (mensagens e estação),
+     no receptor e no anunciador;
+  7. cria os arquivos .env dos servidores (IPFS e anunciador com um TOKEN
+     aleatório; receptor a partir do modelo, para você preencher);
   8. (opcional) gera os certificados do servidor MQTT;
-  9. (opcional) roda os testes que não precisam de hardware.
+  9. (opcional) roda os testes que não precisam de hardware: firmware no PC,
+     biblioteca Dart, aplicativos, receptor, anunciador e análise do site.
+
+Roteiros das contas externas: docs/roteiro_firebase.md e docs/roteiro_aws.md.
 
 Use pelos atalhos configurar.sh (Linux/macOS) ou configurar.bat (Windows).
 Só biblioteca padrão do Python: não precisa instalar nada antes.
@@ -39,14 +45,29 @@ FLUTTER_DIR = FERR / "flutter"
 FLUTTER_URL = "https://github.com/flutter/flutter.git"
 WINDOWS = platform.system() == "Windows"
 
-PROJETOS_PIO = ["firmware_no", "firmware_usuario"]
+# (pasta, ambiente do platformio.ini)
+PROJETOS_PIO = [
+    ("firmware_no", "no_lora"),               # nó Heltec WiFi LoRa 32 V3
+    ("firmware_no_esp32", "no_esp32"),        # nó ESP32 + SX1276
+    ("estacao_display", "esp32"),             # estação: botão, LDR e display
+    ("firmware_usuario", "usuario_esp32"),    # exemplos da biblioteca Arduino
+]
 PROJETOS_FLUTTER = [
     "flutter/rede_lora",
     "flutter/rede_lora/example",
     "flutter/rede_lora/feed",
     "flutter/rede_lora_v2",
+    "flutter/estacao_app",
 ]
-PROJETOS_DART = ["servidor/anunciador"]
+PROJETOS_DART = ["servidor/receptor", "servidor/anunciador"]
+# Testes sem hardware: (pasta, "flutter" ou "dart")
+TESTES_DART = [
+    ("flutter/rede_lora", "flutter"),
+    ("flutter/rede_lora_v2", "flutter"),
+    ("flutter/estacao_app", "flutter"),
+    ("servidor/receptor", "dart"),
+    ("servidor/anunciador", "dart"),
+]
 
 resultado = []  # (nivel, texto); nivel: ok, aviso, erro
 
@@ -196,12 +217,17 @@ def garantir_flutter(so_verificar, sem_flutter):
 
 
 def checar_extras():
-    etapa("4. Docker e Android SDK (só conferência)")
+    etapa("4. Docker, Node.js e Android SDK (só conferência)")
     if achar("docker"):
         ok("Docker encontrado")
     else:
-        aviso("Docker não encontrado: necessário só para os servidores (MQTT, IPFS, anunciador). "
+        aviso("Docker não encontrado: necessário só para os servidores (receptor, IPFS, anunciador). "
               "Instale em https://docs.docker.com/get-docker/")
+    if achar("node"):
+        ok("Node.js encontrado")
+    else:
+        aviso("Node.js não encontrado: necessário para os testes do site e para publicá-lo no Firebase "
+              "(npx firebase-tools). Instale em https://nodejs.org")
     sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if sdk and Path(sdk).exists():
         ok(f"Android SDK: {sdk}")
@@ -218,9 +244,12 @@ def preparar_pio(pio, so_verificar, compilar):
     if so_verificar:
         aviso("ambiente PlatformIO dos firmwares seria baixado agora")
         return
-    for proj in PROJETOS_PIO:
+    for proj, ambiente in PROJETOS_PIO:
         d = RAIZ / proj
-        env = ["-e", "no_lora"] if proj == "firmware_no" else []
+        if not (d / "platformio.ini").exists():
+            aviso(f"{proj}: platformio.ini não encontrado")
+            continue
+        env = ["-e", ambiente]
         if rodar([pio, "pkg", "install", "-d", d] + env):
             ok(f"{proj}: plataforma e bibliotecas baixadas")
         else:
@@ -264,6 +293,20 @@ def preparar_env(so_verificar):
     etapa("7. Arquivos .env dos servidores")
     ipfs = RAIZ / "servidor/ipfs"
     anun = RAIZ / "servidor/anunciador"
+    rec = RAIZ / "servidor/receptor"
+    if (rec / ".env").exists():
+        ok("servidor/receptor/.env já existe (não alterado)")
+    elif (rec / "exemplo.env").exists():
+        if so_verificar:
+            aviso("servidor/receptor/.env seria criado a partir do modelo")
+        else:
+            shutil.copy(rec / "exemplo.env", rec / ".env")
+            try:
+                (rec / ".env").chmod(0o600)
+            except OSError:
+                pass
+            aviso("servidor/receptor/.env criado: preencha MQTT_*, FIREBASE_CHAVE e FIREBASE_BANCO "
+                  "(docs/roteiro_firebase.md)")
     token = None
     for pasta in (ipfs, anun):
         env = pasta / ".env"
@@ -325,14 +368,31 @@ def testar(pio, flutter):
     etapa("9. Testes (sem hardware)")
     if pio:
         if rodar([pio, "test", "-d", RAIZ / "firmware_no", "-e", "native"]):
-            ok("testes do firmware (PC) passaram")
+            ok("firmware_no: testes do protocolo no PC passaram")
         else:
-            erro("testes do firmware falharam")
-    if flutter:
-        if rodar([flutter, "test"], cwd=RAIZ / "flutter/rede_lora"):
-            ok("testes da biblioteca Dart passaram")
+            erro("firmware_no: testes do protocolo falharam")
+    dart = dart_exe()
+    for proj, ferramenta in TESTES_DART:
+        d = RAIZ / proj
+        if not (d / "test").exists():
+            continue
+        exe = flutter if ferramenta == "flutter" else dart
+        if not exe:
+            aviso(f"{proj}: sem {ferramenta}, testes pulados")
+            continue
+        if rodar([exe, "test"], cwd=d):
+            ok(f"{proj}: testes passaram")
         else:
-            erro("testes da biblioteca Dart falharam")
+            erro(f"{proj}: testes falharam")
+    node = achar("node")
+    teste_site = RAIZ / "site/tool/analise.test.mjs"
+    if node and teste_site.exists():
+        if rodar([node, "--test", teste_site]):
+            ok("site: testes da análise de dados passaram")
+        else:
+            erro("site: testes da análise de dados falharam")
+    elif teste_site.exists():
+        aviso("site: sem Node.js, testes pulados")
 
 
 def resumo():
@@ -346,10 +406,11 @@ def resumo():
     print("""
 Próximos passos (manuais, dependem das suas contas e do hardware):
   - Cartão SD do nó: copie cartao_sd/config.ini, preencha [wifi] e [internet] (docs/configuracao.md).
-  - Servidor MQTT: crie o usuário com servidor/mqtt/usuario.sh ou no painel do seu provedor.
-  - Servidores: cd servidor/ipfs && docker compose up -d --build   (depois, servidor/anunciador/iniciar.sh)
-  - Gravar um nó: cd firmware_no && pio run -e no_lora -t upload
-  - Aplicativo: cd flutter/rede_lora/example && flutter run
+  - Firebase (banco, login e site): docs/roteiro_firebase.md
+  - AWS (receptor, servidor de arquivos e anunciador): docs/roteiro_aws.md
+  - Gravar um nó Heltec:   cd firmware_no && pio run -e no_lora -t upload
+  - Gravar a estação:      cd estacao_display && pio run -e esp32 -t upload
+  - Aplicativos:           cd flutter/rede_lora_v2 && flutter build apk   (ou os APKs da release)
   - Guia completo: docs/guia_implantacao.md
 """)
     if FERR.exists():
