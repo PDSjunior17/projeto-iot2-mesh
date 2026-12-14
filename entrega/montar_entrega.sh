@@ -58,6 +58,7 @@ Coloque aqui:
 - fotos da montagem: estação (botão, LDR, display), nós Heltec e ESP32 + SX1276, bateria e caixa.
 EOF
 cp $F/fotos/* "$D/Vídeo&Fotos/" 2>/dev/null || true
+[ -f ~/Downloads/Video_Rede_LoRa.mp4 ] && cp ~/Downloads/Video_Rede_LoRa.mp4 "$D/Vídeo&Fotos/Video_Rede_LoRa.mp4"
 
 echo "== zip"
 rm -f ~/Downloads/Rede_LoRa_entrega.zip
