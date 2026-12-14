@@ -1,5 +1,7 @@
 # Hardware
 
+**Pinagem completa de todas as placas (nós, estação, cartão SD, bateria), com diagramas e explicação de cada peça: [pinagem.md](pinagem.md).**
+
 ## Placas
 
 | Papel | Placa | Chip | Observação |
