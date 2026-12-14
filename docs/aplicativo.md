@@ -4,6 +4,12 @@ Aplicativo Flutter (Android e Linux) em `flutter/rede_lora/example`. É um
 mensageiro comum por fora; por baixo, as mensagens saem por Bluetooth para o
 nó mais próximo e seguem por rádio LoRa, de nó em nó.
 
+> **Aplicativo final:** `flutter/rede_lora_v2` (APK `App_Mensagens_Rede_LoRa.apk`,
+> na release do GitHub) junta estas conversas e o [feed público](feed_publico.md)
+> num só aplicativo, com duas abas e uma identidade. As telas e os recursos de
+> conversa descritos aqui são os mesmos; o que é só do v2 (feed, comentários,
+> curtidas e moderação) está em `flutter/rede_lora_v2/README.md`.
+
 | Conversas | Conversa | Sem nó (tema escuro) |
 |---|---|---|
 | ![](imagens/app_conversas.png) | ![](imagens/app_conversa.png) | ![](imagens/app_conversa_escuro.png) |

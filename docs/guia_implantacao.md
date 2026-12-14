@@ -25,21 +25,30 @@ como conferir e o que costuma dar errado. Faça na ordem: cada uma usa a anterio
 | ESP32 DevKit (qualquer um com Bluetooth) e sensores | 1 | opcional: a estação de monitoramento real |
 | Fios curtos (até 10 cm) e solda | | para o módulo SD |
 
-**Software e contas** (testado em Linux, Arch)
+**Software e contas** (testado em Arch Linux e num Ubuntu 24.04 limpo; ver [testes_reproducao.md](testes_reproducao.md))
 
 | Ferramenta | Para quê |
 |---|---|
+| Python 3.10+ e git | `configurar.py`, que instala o PlatformIO e o Flutter se faltarem |
 | PlatformIO (`pio`) | compilar e gravar o firmware |
+| Compilador C++ e zlib (`sudo apt install build-essential zlib1g-dev`) | testes do firmware no PC |
 | Flutter 3.47 (inclui o Dart) e Android SDK | aplicativo, bibliotecas Dart, receptor |
 | Docker e Docker Compose | servidores (IPFS, receptor, túnel) |
-| Node.js 22 (`npx`) | publicar o site no Firebase |
+| Node.js 18 ou mais novo (`npx`) | testes do site e publicação no Firebase |
 | BlueZ | Bluetooth do computador (testes com BLE real) |
 | Conta no **EMQX Cloud** (plano Serverless) | servidor MQTT gratuito |
 | Conta no **Firebase** (plano Spark) | banco e site |
-| (opcional) Conta Google Cloud/AWS | só se quiser hospedar fora do notebook |
+| Conta na **AWS** | receptor, servidor de arquivos e anunciador na nuvem ([roteiro_aws.md](roteiro_aws.md)); dá para rodar no notebook |
 
-Obtenha o código: `git clone <endereço do repositório>` e `cd rede_lora`.
-Todas as pastas citadas abaixo são relativas a ela.
+Obtenha o código e prepare o ambiente:
+
+```bash
+git clone https://github.com/PDSjunior17/projeto-iot2-mesh.git
+cd projeto-iot2-mesh
+python3 configurar.py --testar     # Windows: configurar.bat · Linux/macOS: ./configurar.sh
+```
+
+Todas as pastas citadas abaixo são relativas à pasta do projeto.
 
 ## 1. Conferir o ambiente com os testes do PC
 

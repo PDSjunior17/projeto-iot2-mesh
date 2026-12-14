@@ -45,6 +45,7 @@ rm -rf "$D"
 mkdir -p "$D/Diagrama Elétrico" "$D/Listagem dos Programas" "$D/Membros do Grupo" "$D/Metodologia Ágil (SCRUM)" "$D/Relatório/Fluxogramas" "$D/Vídeo&Fotos"
 cp $F/diagramas/*.svg $F/diagramas/*.png "$D/Diagrama Elétrico/"
 cp ../docs/pinagem.pdf "$D/Diagrama Elétrico/Pinagem_e_Hardware.pdf"
+mkdir -p "$D/Documentação Técnica" && cp ../docs/pdf/*.pdf "$D/Documentação Técnica/"
 cp $S/Listagem_dos_Programas.pdf $S/codigo_fonte.zip "$D/Listagem dos Programas/"
 [ -f ~/Downloads/estacao-lora.apk ] && cp ~/Downloads/estacao-lora.apk "$D/Listagem dos Programas/App_Estacao_LoRa.apk"
 cp $S/Membros_do_Grupo.docx $S/Membros_do_Grupo.pdf "$D/Membros do Grupo/"
@@ -53,9 +54,11 @@ cp $S/Relatorio_Final.docx $S/Relatorio_Final.pdf $S/Comparacao_LoRaWAN.docx $S/
 cp $F/fluxogramas/*.png $F/fluxogramas/*.svg "$D/Relatório/Fluxogramas/"
 cp $S/Roteiro_do_Video.docx $S/Roteiro_do_Video.pdf "$D/Vídeo&Fotos/"
 cat > "$D/Vídeo&Fotos/LEIA-ME.txt" <<'EOF'
-Coloque aqui:
-- o vídeo de até 5 minutos com todos os integrantes (MP4), seguindo Roteiro_do_Video.pdf;
-- fotos da montagem: estação (botão, LDR, display), nós Heltec e ESP32 + SX1276, bateria e caixa.
+Video_Rede_LoRa.mp4 - vídeo de apresentação (3 min 55 s).
+01 a 06 - nó Heltec WiFi LoRa 32 V3 com antena, bateria e módulo de cartão SD (fotos de 14/12/2026).
+07 e 08 - estação de monitoramento antes e depois do comando "display 7" (quadros do vídeo).
+09 - aplicativo da estação; 10 a 12 - aplicativo de mensagens com o feed (capturas de tela).
+Roteiro_do_Video - roteiro usado na gravação.
 EOF
 cp $F/fotos/* "$D/Vídeo&Fotos/" 2>/dev/null || true
 [ -f ~/Downloads/Video_Rede_LoRa.mp4 ] && cp ~/Downloads/Video_Rede_LoRa.mp4 "$D/Vídeo&Fotos/Video_Rede_LoRa.mp4"

@@ -65,11 +65,12 @@ function tamanhoPng(buf) {
 }
 
 let nFig = 0;
-function imagem(legenda, arquivo) {
+function imagem(legenda, arquivo, larguraCm) {
   const buf = fs.readFileSync(path.resolve(base, arquivo));
   const { w, h, tipo } = tamanhoPng(buf);
   const maxW = 620, maxH = 820; // pontos (~16,5 cm x 22 cm)
-  const esc = Math.min(maxW / w, maxH / h, 1);
+  const limW = larguraCm ? Math.min(maxW, larguraCm * 37.6) : maxW; // {w=6cm} depois da imagem
+  const esc = Math.min(limW / w, maxH / h, larguraCm ? Infinity : 1);
   nFig += 1;
   return [
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 60 }, keepNext: true,
@@ -151,8 +152,8 @@ while (i < linhas.length) {
     filhos.push(new Paragraph({ heading: nivel, children: runs(h[2]) }));
     i++; continue;
   }
-  const img = l.match(/^!\[(.*)\]\((.*)\)\s*$/);
-  if (img) { fecharParagrafo(); filhos.push(...imagem(img[1], img[2])); i++; continue; }
+  const img = l.match(/^!\[(.*)\]\(([^)]*)\)(?:\{w=([\d.]+)cm\})?\s*$/);
+  if (img) { fecharParagrafo(); filhos.push(...imagem(img[1], img[2], img[3] && Number(img[3]))); i++; continue; }
   if (/^\|/.test(l)) {
     fecharParagrafo();
     const bloco = [];

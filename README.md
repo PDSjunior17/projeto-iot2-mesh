@@ -114,10 +114,31 @@ e a seção 5.3 do relatório).
 
 ## Documentação
 
+**Documentação em PDF** (pasta [`docs/pdf/`](docs/pdf/), gerada por `python3 docs/pdf/montar_pdfs.py`):
+
+| PDF | Conteúdo |
+|---|---|
+| [00 – Documentação Geral](docs/pdf/00_Documentacao_Geral.pdf) | visão do sistema inteiro: arquitetura, fluxos, componentes, segurança, reprodução, custos |
+| [01 – Protocolo e Criptografia](docs/pdf/01_Protocolo_e_Criptografia.pdf) | pacotes, entrega na malha, criptografia, regulamentação |
+| [02 – Hardware](docs/pdf/02_Hardware.pdf) | placas, pinagem, bateria, energia, caixa 3D, datasheets |
+| [03 – Nó Heltec](docs/pdf/03_No_Heltec.pdf) | firmware do nó, `config.ini`, nó de internet |
+| [04 – Nó ESP32 + SX1276](docs/pdf/04_No_ESP32_SX1276.pdf) | o nó numa placa ESP32 comum |
+| [05 – Estação de Monitoramento](docs/pdf/05_Estacao_de_Monitoramento.pdf) | estação, biblioteca Arduino |
+| [06 – App de Mensagens](docs/pdf/06_App_de_Mensagens.pdf) | conversas, grupos, feed, moderação, biblioteca Dart |
+| [07 – App da Estação](docs/pdf/07_App_da_Estacao.pdf) | leituras, análise e comandos no celular |
+| [08 – Servidores e Nuvem](docs/pdf/08_Servidores_e_Nuvem.pdf) | MQTT, receptor, IPFS, anunciador, site |
+| [09 – Implantação e Testes](docs/pdf/09_Implantacao_e_Testes.pdf) | guia de implantação, roteiros Firebase e AWS, testes e reprodução |
+
+Documentos em Markdown:
+
 - **[Guia de reprodução](docs/guia_implantacao.md)** — do zero até onde o projeto chegou, passo a passo
 - **Guia completo em PDF** (`docs/guia_completo_rede_lora.pdf`) — as tecnologias, como configurar e como desenvolver mais
 - [Estação de monitoramento](docs/estacao_monitoramento.md) — receptor, Firestore e site
-- **[Documentação do projeto](docs/documentacao_projeto.md)** — objetivos, requisitos, decisões, status, lições aprendidas, aplicações e referências
+- [Visão geral](docs/visao_geral.md) — arquitetura, componentes, fluxos e segurança
+- **[Roteiro do Firebase](docs/roteiro_firebase.md)** e **[roteiro da AWS](docs/roteiro_aws.md)** — configurar a nuvem passo a passo
+- [Testes de reprodução](docs/testes_reproducao.md) — clone novo, Ubuntu limpo e nuvem de ponta a ponta (14/12/2026)
+- [Servidores](docs/servidores.md) · [Nó ESP32 + SX1276](docs/no_esp32_sx1276.md) · [Caixa 3D](docs/caixa_3d.md) · [App da estação](flutter/estacao_app/README.md)
+- [Documentação do projeto (v1.1, 13/11/2026)](docs/documentacao_projeto.md) — objetivos, requisitos e decisões do início do projeto
 - [Especificação do protocolo](docs/especificacao_protocolo.md) — pacotes, regras do nó, BLE
 - [Configuração do nó](docs/configuracao.md) — `config.ini`: nome, rádio, Wi-Fi, modo internet
 - [Criptografia](docs/criptografia.md) — nível 1: ponta a ponta, identidade por chave, grupos privados

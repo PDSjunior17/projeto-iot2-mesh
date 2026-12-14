@@ -339,6 +339,24 @@ Para uma instalação real, o custo por estação adicional é pequeno: uma esta
 - Os nós guardam as mensagens só na memória enquanto não há cartão SD: um reinício apaga as mensagens pendentes daquele nó (as outras cópias na rede continuam).
 - O sensor de temperatura e umidade previsto (DHT22) foi substituído pelo LDR na estação de demonstração.
 
+**Fotos da montagem.** As fotos abaixo, de 14/12/2026, mostram o sistema funcionando. Os originais estão na pasta *Vídeo&Fotos*.
+
+![Nó Heltec WiFi LoRa 32 V3 com antena, bateria LiPo e módulo de cartão SD](fotos/01_no_heltec_1.jpg){w=13cm}
+
+![Display do nó AEA4: ligado ao broker MQTT, vizinho E514 a −30 dB e bateria em 60 % carregando pela USB](fotos/02_no_heltec_2.jpg){w=13cm}
+
+![Estação de monitoramento: ESP32, botão, LDR e display de 7 segmentos mostrando 4](fotos/07_estacao_display_4.jpg){w=13cm}
+
+![A mesma estação depois do comando "display 7", enviado pelo aplicativo e entregue pela rede LoRa](fotos/08_estacao_display_7.jpg){w=13cm}
+
+![App da estação no tablet: última leitura, comandos, análise do período e últimas leituras](fotos/09_app_estacao.png){w=7cm}
+
+![App de mensagens no celular: feed público com foto e vídeo recebidos pela rede LoRa](fotos/10_app_feed_celular.png){w=6cm}
+
+![App de mensagens no tablet: post com foto recebido pela rede](fotos/11_app_feed_tablet_foto.png){w=7cm}
+
+![Vídeo do feed reproduzido no tablet depois de baixado do servidor de arquivos](fotos/12_app_feed_tablet_video.png){w=7cm}
+
 # 9. Conclusão
 
 O trabalho implementou todos os blocos da arquitetura básica de IoT pedida na disciplina:

@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Site de monitoramento. Sem dependências: o package.json só diz ao Node (testes em tool/) que os .js são módulos ES."
+}
