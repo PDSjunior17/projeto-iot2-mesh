@@ -36,14 +36,15 @@ void Painel::definirProvedores(Provedor status, Provedor tabela) {
 
 void Painel::proximaPagina() {
   pagina_ = (pagina_ + 1) % TOTAL;
+  trocaPagina_ = millis();
   sujo_ = true;
 }
 
 void Painel::atualizar() {
   if (!display_ligado_) return;
   uint32_t agora = millis();
-  // Status e tabela mudam sozinhos (tempos, contadores): redesenha a cada 1 s.
-  if (pagina_ != LOG && agora - ultimoDesenho_ > 1000) sujo_ = true;
+  // Status, tabela e bateria mudam sozinhos: redesenha a cada 1 s.
+  if (agora - ultimoDesenho_ > 1000) sujo_ = true;
   if (!sujo_ || agora - ultimoDesenho_ < 250) return;
   ultimoDesenho_ = agora;
   sujo_ = false;
@@ -70,8 +71,25 @@ void Painel::desenhar(const char* nome, const std::vector<std::string>& linhas) 
   display_.setFont(ArialMT_Plain_10);
   display_.setTextAlignment(TEXT_ALIGN_LEFT);
   display_.drawString(0, 0, titulo_);
+  std::string bat;
+  int carga = -1;
+  if (bateria_) bateria_(bat, carga);
   display_.setTextAlignment(TEXT_ALIGN_RIGHT);
-  display_.drawString(127, 0, nome);
+  if (bat.empty() || millis() - trocaPagina_ < 2000) {
+    display_.drawString(127, 0, nome);
+  } else {
+    int x = 127;
+    if (carga >= 0) {
+      // Ícone de pilha 13x7 com o nível preenchido.
+      x = 127 - 14;
+      display_.drawRect(x, 2, 12, 7);
+      display_.fillRect(x + 12, 4, 2, 3);
+      int w = (carga * 10 + 50) / 100;
+      if (w > 0) display_.fillRect(x + 1, 3, w, 5);
+      x -= 2;
+    }
+    display_.drawString(x, 0, bat.c_str());
+  }
   display_.setTextAlignment(TEXT_ALIGN_LEFT);
   display_.drawHorizontalLine(0, 12, 128);
   int y = 13;

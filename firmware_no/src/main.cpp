@@ -11,6 +11,7 @@
 #include <SPI.h>
 
 #include "arquivos_fs.h"
+#include "bateria.h"
 #include "ble_gatt.h"
 #include "carga_config.h"
 #include "no.h"
@@ -40,6 +41,7 @@ static bool temCartao = false, temInterna = false;
 static OrigemConfig origemConfig = OrigemConfig::Padrao;
 static No* no;
 static PonteMqtt* ponte = nullptr;
+static Bateria bateria;
 
 static const char* nomeOrigem(OrigemConfig o) {
   return o == OrigemConfig::Cartao ? "cartao SD" : o == OrigemConfig::Interna ? "memoria interna" : "padrao";
@@ -94,6 +96,16 @@ void setup() {
   no = new No(config, radioLora, ble, *persistencia, *painel, (uint32_t)(__builtin_bswap64(mac) >> 16));
   painel->definirProvedores([](std::vector<std::string>& l) { no->linhasStatus(l); },
                             [](std::vector<std::string>& l) { no->linhasTabela(l); });
+
+  // Bateria: consumo estimado do nó quando o config.ini não diz (docs/energia.md).
+  uint16_t consumoPadrao = (config.INTERNET ? 150 : 100) - (config.TELA_LIGADA ? 0 : 10);
+  bateria.iniciar(config.BATERIA_MAH, config.CONSUMO_MA, consumoPadrao);
+  if (bateria.ativa()) {
+    painel->definirBateria([](std::string& texto, int& carga) {
+      texto = bateria.textoCurto();
+      carga = bateria.estado() == Bateria::SEM_BATERIA ? -1 : bateria.porcentagem();
+    });
+  }
   no->iniciar();
 
   if (config.INTERNET) {
@@ -135,10 +147,12 @@ static void executar(const String& linha) {
   } else if (linha == "config limpar") {
     arquivosInternos.remover(ARQUIVO_CONFIG);
     Serial.println("OK config interna apagada (reinicie para aplicar)");
+  } else if (linha == "bateria") {
+    Serial.println(bateria.relatorio().c_str());
   } else if (linha == "reiniciar") {
     ESP.restart();
   } else if (linha.length()) {
-    Serial.println("Comandos: config | config+ <linha> | config limpar | reiniciar | perder <n>");
+    Serial.println("Comandos: config | config+ <linha> | config limpar | bateria | reiniciar | perder <n>");
   }
 }
 
@@ -161,6 +175,7 @@ void loop() {
   lerSerial();
   if (button.isSingleClick()) painel->proximaPagina();
   no->loop();
+  bateria.loop();
   const char* estadoNet;
   if (ponte && ponte->estadoMudou(estadoNet)) painel->log("%s", estadoNet);
   painel->atualizar();

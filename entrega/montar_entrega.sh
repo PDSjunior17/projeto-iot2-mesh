@@ -20,7 +20,7 @@ echo "== figuras"
 
 echo "== documentos (.docx e .pdf)"
 [ -d $F/ferramentas/node_modules/docx ] || (cd $F/ferramentas && npm install --no-audit --no-fund docx@9 >/dev/null)
-for doc in relatorio:Relatorio_Final scrum:Metodologia_Agil_Scrum membros:Membros_do_Grupo roteiro_video:Roteiro_do_Video; do
+for doc in relatorio:Relatorio_Final scrum:Metodologia_Agil_Scrum membros:Membros_do_Grupo roteiro_video:Roteiro_do_Video comparacao_lorawan:Comparacao_LoRaWAN; do
   md=${doc%%:*}; nome=${doc##*:}
   node $F/ferramentas/md_para_docx.js "$F/$md.md" "$S/$nome.docx" >/dev/null
   zip -d "$S/$nome.docx" '*/' >/dev/null 2>&1 || true
@@ -49,7 +49,7 @@ cp $S/Listagem_dos_Programas.pdf $S/codigo_fonte.zip "$D/Listagem dos Programas/
 [ -f ~/Downloads/estacao-lora.apk ] && cp ~/Downloads/estacao-lora.apk "$D/Listagem dos Programas/App_Estacao_LoRa.apk"
 cp $S/Membros_do_Grupo.docx $S/Membros_do_Grupo.pdf "$D/Membros do Grupo/"
 cp $S/Metodologia_Agil_Scrum.docx $S/Metodologia_Agil_Scrum.pdf $F/scrum/burndown.png "$D/Metodologia Ágil (SCRUM)/"
-cp $S/Relatorio_Final.docx $S/Relatorio_Final.pdf "$D/Relatório/"
+cp $S/Relatorio_Final.docx $S/Relatorio_Final.pdf $S/Comparacao_LoRaWAN.docx $S/Comparacao_LoRaWAN.pdf "$D/Relatório/"
 cp $F/fluxogramas/*.png $F/fluxogramas/*.svg "$D/Relatório/Fluxogramas/"
 cp $S/Roteiro_do_Video.docx $S/Roteiro_do_Video.pdf "$D/Vídeo&Fotos/"
 cat > "$D/Vídeo&Fotos/LEIA-ME.txt" <<'EOF'

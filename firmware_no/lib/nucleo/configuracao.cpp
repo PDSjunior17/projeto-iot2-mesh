@@ -30,6 +30,10 @@ const Chave CHAVES[] = {
      "normal = so LoRa e Bluetooth | internet = tambem liga esta rede a outras pela internet (precisa de [wifi] e [internet])."},
     {"no", "display", BOOL, CAMPO(TELA_LIGADA), 0, 1, 1, "Liga (sim) ou desliga (nao) o display OLED."},
     {"no", "log_serial", BOOL, CAMPO(LOG_SERIAL), 0, 1, 1, "Envia os logs pela porta serial (USB)."},
+    {"no", "bateria_mah", U16, CAMPO(BATERIA_MAH), 0, 20000, 1,
+     "Capacidade da bateria em mAh, para o display mostrar o tempo restante. 0 = sem bateria."},
+    {"no", "consumo_ma", U16, CAMPO(CONSUMO_MA), 0, 2000, 1,
+     "Consumo medio do no em mA. 0 = estimado (100 mA; 150 com internet; -10 sem display)."},
 
     {"radio", "frequencia_mhz", F32, CAMPO(FREQUENCIA_MHZ), 902.0, 928.0, 1,
      "Frequencia central. O canal inteiro deve caber em 902-907.5 ou 915-928 MHz. Igual em todos os nos da rede."},

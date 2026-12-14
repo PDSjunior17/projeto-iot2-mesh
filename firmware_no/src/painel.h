@@ -1,5 +1,7 @@
 // Logs e telas de depuração no OLED da Heltec V3 (e na serial).
-// Botão PRG: alterna entre as páginas LOG, STATUS e TABELA.
+// Botão PRG: alterna entre as páginas LOG, STATUS e TABELA. No canto direito do
+// cabeçalho fica a bateria (ícone, % e tempo restante); ao trocar de página, o
+// nome dela aparece ali por 2 s.
 #pragma once
 
 #include <Arduino.h>
@@ -25,6 +27,11 @@ class Painel : public IRegistro {
   void configurar(bool display, bool serial, const char* titulo);
 
   void definirProvedores(Provedor status, Provedor tabela);
+
+  // Bateria no cabeçalho: texto curto ("87% 9h30") e carga 0-100 para o ícone
+  // (-1 = não desenhar o ícone).
+  using ProvedorBateria = std::function<void(std::string& texto, int& carga)>;
+  void definirBateria(ProvedorBateria b) { bateria_ = b; }
   void proximaPagina();
   void atualizar();  // chamar no loop(); redesenha no máximo a cada 250 ms
 
@@ -37,6 +44,8 @@ class Painel : public IRegistro {
   std::deque<std::string> linhas_;
   bool display_ligado_ = true, serial_ = true;
   Provedor status_, tabela_;
+  ProvedorBateria bateria_;
+  uint32_t trocaPagina_ = 0;
   int pagina_ = LOG;
   bool sujo_ = true;
   uint32_t ultimoDesenho_ = 0;

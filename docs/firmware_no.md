@@ -30,6 +30,7 @@ e no simulador do PC (`lib/simulador`).
 | `src/ponte_mqtt.*` | nó de internet: Wi-Fi + MQTT/TLS numa tarefa separada ([nó de internet](no_internet.md)) |
 | `src/arquivos_fs.*` | arquivos no cartão SD e na memória interna (LittleFS) |
 | `src/painel.*` | logs na serial e no OLED, páginas de status |
+| `src/bateria.*` | tensão e carga da bateria, USB ou bateria, tempo restante (cabeçalho do OLED) |
 | `../arduino/RedeLoRa` | protocolo, fragmentação, compressão e núcleo do cliente (compartilhados com o usuário ESP32) |
 
 Detalhe de compilação: `#include <Arduino.h>` precisa vir **antes** de
@@ -47,6 +48,8 @@ Título com o ID curto do nó (2 últimos bytes do MAC, ex.: `No AEA4`). O botã
 | LOG | últimas 5 linhas do log (as mesmas da serial) |
 | STATUS | rádio, contagem de mensagens (P pendentes, I incompletas, E entregues) e bytes, contadores RX/TX/CRC, fila, RSSI/SNR, usuários BLE |
 | TABELA | as 5 mensagens mais recentes: `id estado rem>dest recebidos/total` |
+
+No canto direito do título fica a **bateria**: ícone, carga e tempo restante (`87% 9h30`), ou `USB 92%` quando carregando. Ao trocar de página, o nome dela aparece ali por 2 s. Detalhes, cálculo e consumo de cada nó em [energia.md](energia.md); `src/bateria.*`.
 
 Mensagens do log (serial com hora `[hh:mm:ss]`):
 

@@ -35,6 +35,8 @@ chave = valor      # comentário no fim da linha também vale
 | `modo` | `normal` | `normal` ou `internet` (liga esta rede LoRa a outras pela internet; exige `[wifi]` e `[internet]`). |
 | `display` | `sim` | Liga o OLED. |
 | `log_serial` | `sim` | Logs pela USB. |
+| `bateria_mah` | `1000` | Capacidade da bateria (mAh), usada no tempo restante mostrado no display. `0` = sem bateria (o display não mostra a carga). |
+| `consumo_ma` | `0` | Consumo médio do nó (mA) para a estimativa. `0` = o nó estima: 100 mA, 150 mA no modo `internet`, 10 mA a menos com o display desligado; depois de 30 min na bateria passa a usar a queda medida. Ver [energia.md](energia.md). |
 
 ### `[radio]` — todos os nós da mesma rede precisam dos mesmos valores
 | Chave | Padrão | Faixa |
@@ -83,6 +85,7 @@ As senhas ficam em texto puro no arquivo: quem tem o cartão na mão lê.
 | `config+ <linha>` | acrescenta uma linha ao `config.ini` da memória interna |
 | `config limpar` | apaga o `config.ini` da memória interna |
 | `reiniciar` | reinicia o nó (a configuração só é lida ao ligar) |
+| `bateria` | tensão, carga, estado (bateria/USB) e tempo restante estimado |
 
 Exemplo:
 ```

@@ -306,6 +306,8 @@ Material que o grupo já tinha e foi reaproveitado (sem custo para o projeto): 2
 
 Para uma instalação real, o custo por estação adicional é pequeno: uma estação com ESP32 e sensores sai por cerca de R$ 50 (o ESP32 DevKit custava R$ 39,36 em anúncio de 13/12/2026), e cada nó extra da rede por cerca de R$ 125 (Heltec importada) mais a bateria, de R$ 59,90. Os serviços de nuvem continuam gratuitos até dezenas de dispositivos, já que o plano do EMQX mantém cerca de 23 conexões ligadas o mês inteiro. Só o servidor AWS teria custo contínuo, de cerca de US$ 17/mês, e pode ser trocado por uma instância menor.
 
+**Energia.** Cada nó fica ligado o tempo todo (rádio em recepção e Bluetooth) e consome cerca de 0,5 W; o nó de internet, com Wi-Fi, cerca de 0,75 W, e a estação cerca de 0,6 W (estimativas a partir dos datasheets). Com a tarifa residencial da Cemig de cerca de R$ 1,18/kWh, cada nó gasta de R$ 0,42 a R$ 0,64 por mês, e a rede inteira do projeto (5 dispositivos, 2,95 W) cerca de **R$ 2,51 por mês** (R$ 30 por ano). Na bateria de 1000 mAh, um nó Heltec dura cerca de 9 h (6 h no modo internet); o display mostra a carga e o tempo restante. O cálculo completo está em `docs/energia.md`.
+
 # 8. Testes e resultados
 
 | Teste | Resultado |

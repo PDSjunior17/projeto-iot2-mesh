@@ -43,7 +43,7 @@ placa: só o cartão SD, a bateria e a antena são ligados por fora.
 | OLED RESET | 21 | |
 | LED branco da placa | 35 | |
 | Vext (liga a alimentação do OLED e periféricos) | 36 | ativo em nível baixo |
-| Leitura da bateria (ADC) / habilita a leitura | 1 / 37 | divisor de tensão interno |
+| Leitura da bateria (ADC) / habilita a leitura | 1 / 37 | divisor interno 390 kΩ/100 kΩ (×4,9); usado pela carga mostrada no display ([energia.md](energia.md)) |
 | Botão PRG | 0 | troca as páginas do display: LOG, STATUS e TABELA |
 | Botão RST | — | reinicia a placa |
 

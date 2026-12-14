@@ -15,6 +15,8 @@ struct Config {
   bool INTERNET = false;       // modo = internet: liga esta rede LoRa a outras pela internet
   bool TELA_LIGADA = true;
   bool LOG_SERIAL = true;
+  uint16_t BATERIA_MAH = 1000;  // capacidade da bateria ligada ao conector JST (0 = sem bateria)
+  uint16_t CONSUMO_MA = 0;      // consumo médio para a estimativa de autonomia (0 = estimado pelo nó)
 
   // ---- [radio] (Brasil: 902-907,5 e 915-928 MHz) ----
   // 500 kHz de banda enquadra o LoRa como "modulação digital" (Ato 14448 da

@@ -125,6 +125,7 @@ e a seção 5.3 do relatório).
 - [Aplicativo](docs/aplicativo.md) — mensageiro para Android e Linux
 - [Bibliotecas](docs/bibliotecas.md) — C++ Arduino e Dart/Flutter, exemplos para ESP32
 - **[Datasheets](docs/datasheets/LEIA-ME.md)** — documentos dos fabricantes de cada componente
+- **[Energia](docs/energia.md)** — bateria no display da Heltec, autonomia, consumo e custo de energia de cada nó
 - **[Pinagem e hardware](docs/pinagem.md)** — pinos de cada placa (Heltec, ESP32 + SX1276, estação), diagramas e explicação de cada peça
 - [Hardware](docs/hardware.md) — placas, rádio, ligação do cartão SD
 - [Regulamentação](docs/regulamentacao.md) — Anatel: por que 500 kHz dispensa o salto de frequência
