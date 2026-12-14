@@ -12,6 +12,8 @@ no código, este documento precisa mudar junto.
 | Nó LoRa | placa ESP32 com rádio SX1276 | 2 (RL-1E88 e RL-74B0) | repassa mensagens por LoRa; atende celulares e a estação por BLE |
 | Estação de monitoramento | ESP32 DevKit V1 + LDR + botão + display de 7 segmentos | 1 (ID E8) | mede luz, conta cliques e mostra um número; fala com a rede por BLE |
 
+Os datasheets de cada componente estão em [`datasheets/`](datasheets/LEIA-ME.md).
+
 Os SVG de cada diagrama, que podem ser ampliados sem perder qualidade, estão em
 [`imagens/pinagem/`](imagens/pinagem/).
 

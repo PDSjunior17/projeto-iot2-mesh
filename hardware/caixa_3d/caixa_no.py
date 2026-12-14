@@ -6,10 +6,14 @@ Dependências: pip install trimesh manifold3d numpy
 
 Todas as medidas estão em milímetros e nos PARÂMETROS abaixo: se a peça impressa
 não encaixar, mude o número, rode de novo e imprima outra vez. As medidas da placa
-vêm do datasheet da Heltec (docs/datasheet/HTIT-WB32LA_V3.2.pdf, página 14):
+vêm do datasheet da Heltec (docs/datasheets/Heltec_WiFi_LoRa_32_V3.2_datasheet.pdf, página 14):
 placa 50,2 x 25,5 mm, janela visível do display 27,28 x 18,56 mm. A posição da
 janela, do USB-C e da antena foi lida do desenho do datasheet e NÃO foi conferida
 com uma placa de verdade: imprima primeiro o gabarito_encaixe.stl.
+
+Bateria conferida pela foto da peça comprada (2026-12-13): "Li-Po 3.7V 1000mAh", corpo de
+cerca de 34 x 50 mm, fios saindo pelo lado curto (formato 603450). A espessura não aparece na
+foto: meça com régua ou paquímetro e ajuste BAT_Z se não for 6 mm.
 
 Orientação (visto de cima): USB-C na esquerda (x = 0), antena na direita, display
 para cima. A bateria fica embaixo da placa. Eixos: x = comprimento, y = largura, z = altura.
@@ -28,8 +32,10 @@ ACIMA_PLACA = 3.6       # folga acima do PCB (datasheet: espessura total 10,2 mm
 JANELA_X, JANELA_Y = 26.5, 15.5    # abertura da tampa (a parte visível do display é 27,28 x 18,56)
 JANELA_CENTRO_X = 31.4  # distância da borda do USB-C ao centro do display (lida do desenho)
 
-# Bateria Li-Po 603450 (6 x 34 x 50 mm)
+# Bateria Li-Po 603450 (6 x 34 x 50 mm), 3,7 V 1000 mAh
 BAT_X, BAT_Y, BAT_Z = 50.0, 34.0, 6.0
+BAT_CABO_X = 4.0        # espaço no comprimento para os fios que saem do lado curto da bateria
+BAT_TOLERANCIA = 1.0    # o corpo real varia ~±0,5 mm (fita do circuito de proteção)
 BAT_FOLGA_Z = 1.0       # espaço para a bateria inchar um pouco e para a fita dupla-face
 
 # Caixa
@@ -45,13 +51,14 @@ ANTENA_D = 6.8          # furo para conector SMA de painel (parede direita)
 CABO_LARG, CABO_COMP = 4.0, 10.0    # passagem do cabo da bateria na prateleira
 
 # ------------------------------------------------------------ derivados -----
-INT_X = max(PLACA_X, BAT_X) + FOLGA            # interior da caixa
-INT_Y = max(BAT_Y, PLACA_Y) + FOLGA + 0.6
+INT_X = max(PLACA_X, BAT_X + BAT_TOLERANCIA + BAT_CABO_X) + FOLGA   # interior da caixa
+INT_Y = max(BAT_Y + BAT_TOLERANCIA, PLACA_Y) + FOLGA + 0.6
 Z_BAT = BAT_Z + BAT_FOLGA_Z
 Z_PLACA = Z_BAT + 1.0 + ABAIXO_PLACA           # face de baixo do PCB (topo da prateleira)
 INT_Z = Z_PLACA + PLACA_ESP + ACIMA_PLACA
 EXT_X, EXT_Y = INT_X + 2 * PAREDE, INT_Y + 2 * PAREDE
 ALT_BASE = PISO + INT_Z
+PLACA_X0 = PAREDE + FOLGA / 2                  # a placa fica encostada na parede do USB-C
 
 
 def caixa(x0, y0, z0, x1, y1, z1):
@@ -88,7 +95,11 @@ def base():
     # passagem do cabo da bateria: dois recortes na prateleira de baixo (perto de cada ponta)
     for xi in (PAREDE + 2, EXT_X - PAREDE - 2 - CABO_COMP):
         pr_a = diferenca(pr_a, caixa(xi, 0, z_top - 3, xi + CABO_COMP, PAREDE + CABO_LARG, z_top + 1))
-    peca = uniao(peca, pr_a, pr_b)
+    # batentes no fim das prateleiras: a placa não escorrega para longe do USB-C
+    x_bat = PLACA_X0 + PLACA_X + 0.3
+    bat_a = caixa(x_bat, PAREDE, z_top, EXT_X - PAREDE, PAREDE + larg, z_top + PLACA_ESP)
+    bat_b = caixa(x_bat, EXT_Y - PAREDE - larg, z_top, EXT_X - PAREDE, EXT_Y - PAREDE, z_top + PLACA_ESP)
+    peca = uniao(peca, pr_a, pr_b, bat_a, bat_b)
 
     # abertura do USB-C (parede esquerda) e furo da antena (parede direita)
     yc = EXT_Y / 2
@@ -110,7 +121,7 @@ def tampa():
         caixa(lx0 + LABIO_ESP, ly0 + LABIO_ESP, TAMPA_ESP - 1, lx1 - LABIO_ESP, ly1 - LABIO_ESP, TAMPA_ESP + LABIO_ALT + 1),
     )
     peca = uniao(placa, anel)
-    cx = PAREDE + (INT_X - PLACA_X) / 2 + JANELA_CENTRO_X
+    cx = PLACA_X0 + JANELA_CENTRO_X
     cy = EXT_Y / 2
     return diferenca(peca, caixa(cx - JANELA_X / 2, cy - JANELA_Y / 2, -1, cx + JANELA_X / 2, cy + JANELA_Y / 2, TAMPA_ESP + 1))
 

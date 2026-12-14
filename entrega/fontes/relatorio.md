@@ -284,20 +284,17 @@ Com esses números, o site escreve **frases automáticas**, como "Luminosidade e
 
 # 7. Custo do projeto
 
-Os preços abaixo são referências de anúncios no Brasil, consultados em 30/11/2026 e 13/12/2026. Itens marcados com **(estimado)** não tiveram o anúncio conferido e devem ser ajustados pelo grupo com a nota de compra.
+Valores pagos pelo grupo (notas de compra), com frete e importação incluídos.
 
-| Item | Qtd. | Preço unitário (R$) | Total (R$) | Referência |
-|---|---|---|---|---|
-| Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262, com antena) | 2 | 189,62 | 379,24 | Mercado Livre, 13/12/2026 |
-| Placa ESP32 + rádio LoRa SX1276 915 MHz | 1 | 150,00 | 150,00 | (estimado) |
-| ESP32 DevKit V1 (estação) | 1 | 39,36 | 39,36 | Mercado Livre, 13/12/2026 |
-| Display de 7 segmentos catodo comum | 1 | 3,00 | 3,00 | (estimado) |
-| Botão, LDR e resistores (150 Ω, 10 kΩ) | 1 conj. | 5,00 | 5,00 | (estimado) |
-| Protoboard 400 pontos e jumpers | 1 conj. | 30,00 | 30,00 | (estimado) |
-| Módulo micro SD Eletrogate H8-003 + cartão micro SD | 1 | 35,00 | 35,00 | (estimado) |
-| Bateria Li-Po 3,7 V 1000 mAh com PCM | 1 | 59,90 | 59,90 | Mercado Livre, 30/11/2026 |
-| Kit conector JST 1,25 mm (2 vias) | 1 | 17,71 | 17,71 | Mercado Livre, 30/11/2026 |
-| **Subtotal de hardware** | | | **719,21** | |
+| Item comprado para o projeto | Qtd. | Preço unitário (R$) | Total (R$) |
+|---|---|---|---|
+| Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262, com antena), com importação | 2 | 125,34 | 250,68 |
+| Bateria Li-Po 3,7 V 1000 mAh com proteção (PCM) | 2 | 59,90 | 119,80 |
+| Cartão micro SD (kit com 4) | 1 kit | 107,90 | 107,90 |
+| Módulo micro SD Eletrogate H8-003 | 4 | 4,50 | 18,00 |
+| **Total de hardware comprado** | | | **496,38** |
+
+Material que o grupo já tinha e foi reaproveitado (sem custo para o projeto): 2 placas ESP32 com rádio LoRa SX1276 915 MHz (nós RL-1E88 e RL-74B0), 1 ESP32 DevKit V1 (estação), display de 7 segmentos de catodo comum, botão, LDR, resistores de 150 Ω e 10 kΩ, protoboard, jumpers e o cabinho com conector SH1.25 da bateria.
 
 | Serviço em nuvem | Plano | Custo |
 |---|---|---|
@@ -305,9 +302,9 @@ Os preços abaixo são referências de anúncios no Brasil, consultados em 30/11
 | Google Firebase (Firestore, Authentication, Hosting) | Spark (gratuito) | R$ 0,00 |
 | AWS EC2 t3.small + IP elástico + 20 GB de disco (us-east-1) | sob demanda, cerca de US$ 0,03 por hora | ~US$ 2 nos dias de demonstração (~R$ 12) |
 
-**Custo total aproximado: R$ 731**, dos quais cerca de R$ 380 são as duas Heltec.
+**Custo total do projeto: cerca de R$ 508** (R$ 496,38 de hardware e cerca de R$ 12 de servidor AWS), dos quais R$ 250,68 são as duas Heltec.
 
-Para uma instalação real, o custo por estação adicional é pequeno: uma estação com ESP32 e sensores sai por cerca de R$ 50, e cada nó extra da rede por cerca de R$ 190. Os serviços de nuvem continuam gratuitos até dezenas de dispositivos, já que o plano do EMQX mantém cerca de 23 conexões ligadas o mês inteiro. Só o servidor AWS teria custo contínuo, de cerca de US$ 17/mês, e pode ser trocado por uma instância menor.
+Para uma instalação real, o custo por estação adicional é pequeno: uma estação com ESP32 e sensores sai por cerca de R$ 50 (o ESP32 DevKit custava R$ 39,36 em anúncio de 13/12/2026), e cada nó extra da rede por cerca de R$ 125 (Heltec importada) mais a bateria, de R$ 59,90. Os serviços de nuvem continuam gratuitos até dezenas de dispositivos, já que o plano do EMQX mantém cerca de 23 conexões ligadas o mês inteiro. Só o servidor AWS teria custo contínuo, de cerca de US$ 17/mês, e pode ser trocado por uma instância menor.
 
 # 8. Testes e resultados
 
