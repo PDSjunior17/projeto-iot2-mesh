@@ -1,5 +1,7 @@
 # Aplicativos Android (APK)
 
+Os mesmos arquivos estão para baixar na [release Entrega final](https://github.com/PDSjunior17/projeto-iot2-mesh/releases/tag/entrega-final), junto com o vídeo de apresentação.
+
 | Arquivo | Aplicativo | Código-fonte |
 |---|---|---|
 | `App_Estacao_LoRa.apk` | App da estação: login (mesma conta do site), leituras, análise do período e comandos (`display`, `zerar`, `ler`, LED, `status`) | `flutter/estacao_app/` |
