@@ -44,7 +44,7 @@ fluxogramas e listagem dos programas, em PDF e Word): [`entrega/Rede LoRa/`](ent
 | `site/` | site de monitoramento (Firebase Hosting): painel, gráficos, alertas, análise de dados, CSV e comandos |
 | `servidor/` | servidores em Docker: receptor (MQTT → Firestore), IPFS (arquivos), anunciador e implantação na AWS (`servidor/aws/`) |
 | `hardware/caixa_3d/` | caixa do nó para impressão 3D |
-| `apks/` | APKs prontos dos aplicativos (estação e mensagens); também na [release](https://github.com/PDSjunior17/projeto-iot2-mesh/releases/tag/entrega-final) |
+| `apks/` | instruções de instalação dos aplicativos; os APKs ficam na [release](https://github.com/PDSjunior17/projeto-iot2-mesh/releases/tag/entrega-final) |
 | `entrega/` | fontes dos documentos da entrega (`fontes/`), script que os gera (`montar_entrega.sh`) e os PDFs/Word (`Rede LoRa/`) |
 | `test_vectors/` | pacotes de referência usados pelos testes C++ e Dart |
 | `tools/` | gerador dos vetores e teste de bancada automatizado |
