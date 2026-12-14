@@ -223,6 +223,12 @@ def checar_extras():
     else:
         aviso("Docker não encontrado: necessário só para os servidores (receptor, IPFS, anunciador). "
               "Instale em https://docs.docker.com/get-docker/")
+    if achar("g++", "clang++"):
+        ok("compilador C++ encontrado (testes do firmware no PC)")
+    else:
+        aviso("compilador C++ não encontrado: necessário só para os testes do firmware no PC. "
+              "Debian/Ubuntu: sudo apt install build-essential zlib1g-dev | macOS: xcode-select --install | "
+              "Windows: MSYS2 (pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-zlib)")
     if achar("node"):
         ok("Node.js encontrado")
     else:
@@ -366,7 +372,9 @@ def preparar_mqtt(endereco, so_verificar):
 
 def testar(pio, flutter):
     etapa("9. Testes (sem hardware)")
-    if pio:
+    if pio and not achar("g++", "clang++"):
+        aviso("firmware_no: sem compilador C++, testes do protocolo no PC pulados (ver etapa 4)")
+    elif pio:
         if rodar([pio, "test", "-d", RAIZ / "firmware_no", "-e", "native"]):
             ok("firmware_no: testes do protocolo no PC passaram")
         else:
@@ -429,6 +437,12 @@ def main():
     ap.add_argument("--mqtt-servidor", metavar="ENDERECO")
     a = ap.parse_args()
 
+    # Sem isto, ao redirecionar para um arquivo, as mensagens do script saem fora de
+    # ordem em relação à saída dos programas que ele chama.
+    try:
+        sys.stdout.reconfigure(line_buffering=True)
+    except AttributeError:
+        pass
     os.chdir(RAIZ)
     print(f"Projeto: {RAIZ}\nSistema: {platform.system()} {platform.release()}")
     if a.verificar:

@@ -285,7 +285,9 @@ dart run tool/teste_ipfs.dart https://<endereço do túnel> <token>      # 5 de 
 
 ## 9. Firebase: banco e site
 
-No console do Firebase:
+Roteiro completo, passo a passo, com conferência e problemas comuns:
+**[roteiro_firebase.md](roteiro_firebase.md)**. Resumo:
+
 
 1. **Criar o projeto** no plano gratuito **Spark**. Nunca aceite mudar para o Blaze.
 2. **Firestore Database → Create database.** Modo de produção (regras fechadas),
@@ -301,6 +303,10 @@ No console do Firebase:
     permissão 600) e nunca o cole em lugar nenhum.
 
 ## 10. Receptor, regras e site
+
+Para deixar o receptor, o servidor de arquivos e o anunciador ligados o tempo
+todo numa máquina na nuvem, siga **[roteiro_aws.md](roteiro_aws.md)**. Abaixo,
+o receptor rodando no próprio notebook (bom para testar):
 
 ```bash
 cd servidor/receptor
@@ -328,14 +334,21 @@ Abra `https://<id do projeto>.web.app`, entre com o seu usuário: a estação
 mostra o painel com dados inventados, sem login. Detalhes e dados guardados em
 [estacao_monitoramento.md](estacao_monitoramento.md).
 
-## 11. A estação real (ainda não feita)
+## 11. A estação de monitoramento
 
-O exemplo `estacao_sensor` (`arduino/RedeLoRa/examples/estacao_sensor`) roda num
-ESP32 DevKit sem nada ligado (usa o sensor de temperatura do chip). Para o teste
-na bancada, siga o roteiro em [bibliotecas.md](bibliotecas.md): grave com o
-projeto `firmware_usuario`, aponte `ID_CENTRAL` para o `ID_RECEPTOR` do receptor
-e, em até 1 minuto, a leitura deve aparecer no site. Para sensores reais, troque o
-conteúdo de `lerSensor()` e envie `chave=número` separados por `;`.
+A estação do projeto é um ESP32 DevKit com botão (GPIO 23), LDR (GPIO 34) e display
+de 7 segmentos (GPIO 13, 14, 27, 26, 25, 33, 32); ligações em [pinagem.md](pinagem.md).
+Ela fala com o nó mais próximo por Bluetooth e manda as leituras ao receptor.
+
+```bash
+cd estacao_display
+pio run -e esp32 -t upload        # código em arduino/RedeLoRa/examples/estacao_botao_display
+pio device monitor                # esperado: "Conectado ao no", "Enviado: ..." e "entregues N"
+```
+
+Em até 1 minuto a leitura aparece no site e no app da estação (`App_Estacao_LoRa.apk`,
+na release do GitHub). O app manda comandos à estação: `display 7`, `zerar`, `ler`,
+LED e `status`. Detalhes em [estacao_monitoramento.md](estacao_monitoramento.md).
 
 ## 12. Operação do dia a dia
 
@@ -366,8 +379,11 @@ conteúdo de `lerSensor()` e envie `chave=número` separados por `;`.
 
 ## 14. Onde o projeto parou
 
-Pendências (detalhes em [proximos_passos.md](proximos_passos.md)): gravação no
-cartão SD (falta soldar o módulo), estação real e sensores, aplicativo novo
-(foto/vídeo) instalado e testado, análise de dados e comandos automáticos no
-receptor, bateria no display, deep sleep, testes de campo e de longa duração,
-conferência do texto da Anatel, endereço fixo para os servidores.
+Tudo o que está neste guia foi feito e testado em dezembro de 2026: dois nós Heltec
+(internet) e dois ESP32 + SX1276, cartão SD, estação com botão, LDR e display,
+aplicativos de mensagens (com feed de fotos e vídeos) e da estação, receptor,
+servidor de arquivos e anunciador na AWS, site no Firebase e bateria no display.
+Os resultados da bateria de testes de reprodução estão em
+[testes_reproducao.md](testes_reproducao.md). Ideias para continuar:
+[proximos_passos.md](proximos_passos.md) (deep sleep, testes de campo longos,
+endereço próprio para os servidores).

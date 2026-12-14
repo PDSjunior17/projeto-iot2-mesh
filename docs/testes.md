@@ -329,20 +329,42 @@ novos (nome curto com extensão, tipo pelo nome e pelo conteúdo) passam; as 4
 comparações de imagem de antes continuam falhando pelo mesmo motivo (seção 2.3).
 O APK compilou, mas **a versão nova ainda não foi instalada num aparelho**.
 
-### 4.6 Ainda sem teste na placa
+O aplicativo novo (`flutter/rede_lora_v2`) foi instalado depois num celular
+Samsung M15 e num tablet Tab S6 Lite e usado na apresentação (seção 4.6).
 
-- **`estacao_sensor` num ESP32**: compila e passou no simulador; falta gravar
-  e seguir o roteiro de [bibliotecas.md](bibliotecas.md).
+### 4.6 Sistema completo — dezembro de 2026
+
+Com a estação real, os quatro nós e os servidores na AWS (resultados também no
+Relatório Final, seção 8):
+
+| Verificação | Resultado |
+|---|---|
+| Rede com 4 nós: Heltec E514 e AEA4 (modo internet), ESP32 + SX1276 1E88 e 74B0 | vizinhos reconhecidos; mensagens e ACKs repassados; celulares trocaram mensagens com entrega confirmada em 2–3 s |
+| Mensagens entre SX1262 (Heltec) e SX1276 (ESP32) | 16 de 16, nos dois sentidos |
+| Estação (botão, LDR, display) → nó → nuvem | leitura no Firestore e no site em segundos; ACK devolvido à estação |
+| Comando do site → display da estação (`display 7`) | entregue em ~9 s, resposta `ok display 7` |
+| Comando do app da estação (`display 7`, gravado em vídeo em 14/12) | enviado 16:59:42Z, entregue 16:59:44Z, respondido 16:59:46Z |
+| Três cliques no botão | contagem de 8 para 11 no app em segundos |
+| Sensor de luz com lanterna / tampado | 72–83 % / 4 % (ambiente 14–20 %) |
+| Estação ligada a um nó sem internet (1E88) | leituras e comandos atravessaram o rádio até o nó de internet; comandos em fila entregues ao reconectar |
+| Feed com mídia, tablet ↔ celular (14/12) | duas fotos e um vídeo de 8,5 s (comprimido para 540p) publicados e recebidos; vídeo reproduzido no outro aparelho |
+| 125 kHz com SF12 e 20–22 dBm | funcionou, mas ~3 s por mensagem congestionaram o canal; adotado SF10 |
+| Queda da AWS (13/12) | receptor ligado no notebook assumiu na hora |
+| Bateria no display (14/12) | tensão, carga e estado lidos nos dois nós Heltec; carga detectada pela subida da tensão (+8 mV/min) |
+| Reprodução a partir do GitHub (14/12) | ver [testes_reproducao.md](testes_reproducao.md) |
+
+**Limitações conhecidas:** o cartão SD do nó ESP32 + SX1276 não respondeu (o nó
+usa a memória interna); não houve medição de alcance em campo com distância
+registrada (o ganho é calculado pelo orçamento de enlace); muitos saltos só no
+simulador.
 
 ## 5. O que ainda não foi testado
 
-- Mais de um salto e várias conexões BLE com hardware (só no simulador).
-- Aplicativo num celular Android, leitura de QR pela câmera e envio de arquivo pela interface.
-- HTTP de arquivos no ESP32.
-- Teste de alcance em campo e de afastar/aproximar com o firmware novo.
-- Longa duração real (dias ligado): o tempo de 72 h e de 7 dias só foi
-  testado no relógio virtual do simulador.
-- Servidores num endereço fixo e sempre ligado (hoje: MQTT num plano
-  gratuito gerenciado; arquivos no notebook, por túnel).
+- Mais de dois saltos de rádio com hardware (só no simulador).
+- Alcance em campo com a distância medida e registrada.
+- Longa duração real (dias ligado): os prazos de 72 h e de 7 dias só foram
+  testados no relógio virtual do simulador.
+- HTTP de arquivos direto no ESP32 (o feed usa o aplicativo).
 - Wi-Fi que cai e volta no meio de uma conversa pelo nó de internet.
+- Autonomia real na bateria (o firmware mede sozinho depois de 30 min; ver [energia.md](energia.md)).
 - Conferência do texto oficial do Ato 14.448 (ver [regulamentacao.md](regulamentacao.md)).
