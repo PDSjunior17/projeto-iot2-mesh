@@ -30,11 +30,11 @@ O capítulo 19 traz **perguntas prováveis da banca com respostas**. Leia esse c
 
 | Item | Valor |
 |---|---|
-| Frequência / largura de banda / SF / CR | 917,0 MHz / **125 kHz / SF12** / 4/5 (desde 14/12; antes 500 kHz / SF10) |
+| Frequência / largura de banda / SF / CR | 917,0 MHz / **125 kHz / SF10** / 4/5 (desde 14/12; antes 500 kHz / SF10; SF12 testado e descartado) |
 | Potência | **22 dBm** nas Heltec (SX1262) e **20 dBm** nas SX1276 (antes 2 dBm) |
-| Ganho de alcance sobre o ajuste anterior | ≈ **+31 dB** (cerca de 10 vezes a distância em área urbana) |
-| Taxa de bits do LoRa nesse ajuste | ≈ 0,29 kbit/s (antes ≈ 3,9 kbit/s) |
-| Tempo no ar de um pacote de 128 bytes | ≈ 4,9 s (antes ≈ 308 ms); leitura da estação: ≈ 1,8 s |
+| Ganho de alcance sobre o ajuste anterior | ≈ **+26 dB** (cerca de 5 a 7 vezes a distância em área urbana) |
+| Taxa de bits do LoRa nesse ajuste | ≈ 0,98 kbit/s (antes ≈ 3,9 kbit/s; em SF12 seria ≈ 0,29 kbit/s) |
+| Tempo no ar de um pacote de 128 bytes | ≈ 1,23 s (antes ≈ 308 ms; em SF12, ≈ 4,9 s); leitura da estação: ≈ 0,45 s |
 | Tamanho máximo do pacote do protocolo | 128 bytes (114 de dados numa mensagem simples) |
 | Mensagem máxima pela rede | 255 blocos × 121 B = 30 855 bytes |
 | TTL padrão | 7 saltos |
@@ -102,9 +102,9 @@ O LoRa usa **Chirp Spread Spectrum (CSS)**. Um *chirp* é um sinal cuja frequên
 - **Fator de espalhamento (SF, 7 a 12):** cada símbolo carrega **SF bits**, e existem 2^SF posições possíveis para o início do chirp. SF maior significa símbolo mais longo, mais energia por bit, mais alcance e menor velocidade. Cada SF a mais **dobra** o tempo de símbolo.
 - **Largura de banda (BW: 125, 250 ou 500 kHz):** banda maior faz o chirp varrer mais rápido. O resultado é mais velocidade e um pouco menos de sensibilidade.
 - **Taxa de código (CR, 4/5 a 4/8):** bits redundantes de correção de erros (FEC). CR 4/5 envia 5 bits para cada 4 de dados.
-- **Tempo de símbolo:** T_sym = 2^SF / BW. No ajuste atual, SF12 e 125 kHz: 4096 / 125 000 = **32,768 ms**. No ajuste anterior (SF10, 500 kHz) era 1024 / 500 000 = 2,048 ms, ou seja, o símbolo ficou **16 vezes mais longo**.
-- **Taxa de bits:** R = SF × (BW / 2^SF) × 4/(4+CR) = 12 × (125 000 / 4096) × 4/5 ≈ **293 bit/s** (antes 10 × 500 000 / 1024 × 4/5 ≈ 3,9 kbit/s).
-- **Otimização de baixa taxa (LDRO):** quando o símbolo passa de 16 ms, o rádio liga o modo *Low Data Rate Optimization*, que tolera a deriva do cristal em transmissões longas. Em SF12/125 kHz ele fica ligado (a RadioLib faz isso sozinha).
+- **Tempo de símbolo:** T_sym = 2^SF / BW. No ajuste atual, SF10 e 125 kHz: 1024 / 125 000 = **8,192 ms**. No ajuste anterior (SF10, 500 kHz) era 1024 / 500 000 = 2,048 ms, ou seja, o símbolo ficou **4 vezes mais longo**. Em SF12/125 kHz (testado) seria 4096 / 125 000 = 32,768 ms.
+- **Taxa de bits:** R = SF × (BW / 2^SF) × 4/(4+CR) = 10 × (125 000 / 1024) × 4/5 ≈ **977 bit/s** (antes 10 × 500 000 / 1024 × 4/5 ≈ 3,9 kbit/s; em SF12/125 kHz, ≈ 293 bit/s).
+- **Otimização de baixa taxa (LDRO):** quando o símbolo passa de 16 ms, o rádio liga o modo *Low Data Rate Optimization*, que tolera a deriva do cristal em transmissões longas. Em SF10/125 kHz (8,2 ms) ele fica desligado; em SF12/125 kHz (32,8 ms) ficaria ligado. A RadioLib decide sozinha.
 
 Os chirps de SF diferentes são quase ortogonais: dois sinais com SF diferentes na mesma frequência interferem pouco um no outro. Isso foi usado nos testes, quando um nó ficou em SF10 e o outro em SF7, "isolados" no rádio.
 
@@ -116,18 +116,20 @@ A fórmula da Semtech para o número de símbolos do *payload*, com cabeçalho e
 n_payload = 8 + max( ceil( (8·PL − 4·SF + 28 + 16·CRC − 20·IH) / (4·(SF − 2·DE)) ) · (CR + 4), 0 )
 ```
 
-**Ajuste atual.** Com PL = 128 bytes, SF = 12, CRC = 1, IH = 0 (cabeçalho explícito), DE = 1 (LDRO ligado) e CR = 1 (4/5):
+**Ajuste atual.** Com PL = 128 bytes, SF = 10, CRC = 1, IH = 0 (cabeçalho explícito), DE = 0 (LDRO desligado) e CR = 1 (4/5):
 
-- (8·128 − 48 + 28 + 16) / (4·(12 − 2)) = 1020 / 40 = 25,5 → arredonda para **26**;
-- n_payload = 8 + 26 × 5 = **138 símbolos**, que dão 138 × 32,768 ms = 4 522 ms;
-- preâmbulo de 8 símbolos + 4,25 = 12,25 × 32,768 ms = 401 ms;
-- **total ≈ 4,9 s**.
+- (8·128 − 40 + 28 + 16) / (4·10) = 1028 / 40 = 25,7 → arredonda para **26**;
+- n_payload = 8 + 26 × 5 = **138 símbolos**, que dão 138 × 8,192 ms = 1 130 ms;
+- preâmbulo de 8 símbolos + 4,25 = 12,25 × 8,192 ms = 100 ms;
+- **total ≈ 1,23 s**.
 
-Uma leitura da estação (34 bytes): (272 − 48 + 44) / 40 = 6,7 → 7; 8 + 7 × 5 = 43 símbolos → 1 409 ms + 401 ms ≈ **1,8 s**.
+Uma leitura da estação (34 bytes): (272 − 40 + 44) / 40 = 6,9 → 7; 8 + 7 × 5 = 43 símbolos → 352 ms + 100 ms ≈ **0,45 s**.
+
+**Ajuste testado e descartado (SF12, 125 kHz, DE = 1).** (1024 − 48 + 44) / 40 = 25,5 → 26; 138 × 32,768 ms + 401 ms ≈ **4,9 s** por pacote cheio e ≈ 1,8 s por leitura da estação. Com vários celulares e os reenvios automáticos, o canal congestionou: por isso a rede ficou em SF10.
 
 **Ajuste anterior (para comparar).** SF = 10, 500 kHz, DE = 0: (1024 − 40 + 44) / 40 = 25,7 → 26; 138 símbolos × 2,048 ms = 282,6 ms + preâmbulo 25,1 ms ≈ **308 ms**.
 
-O limite de 128 bytes por pacote foi pensado para o ajuste anterior (cada transmissão abaixo de 400 ms). No ajuste de alcance máximo, um pacote cheio ocupa o canal por quase 5 s: a rede fica bem mais lenta e mais sujeita a congestionamento quando há muito tráfego.
+O limite de 128 bytes por pacote foi pensado para o ajuste anterior (cada transmissão abaixo de 400 ms). No ajuste atual, um pacote cheio ocupa o canal por cerca de 1,2 s (quase 5 s em SF12): a rede é mais lenta que no ajuste original e mais sujeita a congestionamento quando há muito tráfego.
 
 ## 2.4 Regulamentação no Brasil (Anatel)
 
@@ -140,7 +142,7 @@ O Ato nº 14.158/2025 revogou uma dispensa antiga que permitia certificar o LoRa
 
 **Escolha original:** **500 kHz em 917,0 MHz**. O canal fica inteiro dentro de 915–928 MHz e **dispensa o salto de frequência**, que seria muito difícil numa rede assíncrona sem relógio comum. O custo é pequeno: SF10 em 500 kHz tem o mesmo tempo de símbolo que SF9 em 250 kHz e perde cerca de 0,5 dB de sensibilidade. O firmware **recusa** frequências que deixariam o canal fora da faixa. Esta é a leitura técnica do grupo, não um parecer jurídico: para vender um produto seria preciso homologá-lo.
 
-**Ajuste atual (14/12/2026): alcance máximo.** Para aumentar a distância de transmissão, o grupo passou todos os nós para **125 kHz, SF12 e potência máxima**, deixando de lado, por enquanto, a exigência de salto de frequência. Com 125 kHz e sem salto, o equipamento não seria certificável pela norma atual: é um ajuste de **teste de alcance**, e o nó avisa isso no log ao iniciar. Voltar ao ajuste regulamentar é só mudar a configuração (`largura_banda_khz = 500`, `spreading_factor = 10`), sem alterar código.
+**Ajuste atual (14/12/2026): mais alcance.** Para aumentar a distância de transmissão, o grupo passou todos os nós para **125 kHz, SF10 e potência máxima** (primeiro foi testado SF12, o máximo, mas cada mensagem ocupava o canal por cerca de 3 s e a rede congestionou), deixando de lado, por enquanto, a exigência de salto de frequência. Com 125 kHz e sem salto, o equipamento não seria certificável pela norma atual: é um ajuste de **teste de alcance**, e o nó avisa isso no log ao iniciar. Voltar ao ajuste regulamentar é só mudar a configuração (`largura_banda_khz = 500`, `spreading_factor = 10`), sem alterar código.
 
 ## 2.5 Parâmetros em uso
 
@@ -148,7 +150,7 @@ O Ato nº 14.158/2025 revogou uma dispensa antiga que permitia certificar o LoRa
 |---|---|---|---|
 | Frequência | 917,0 MHz | 917,0 MHz | canal dentro da faixa 915–928 MHz |
 | BW | 500 kHz | **125 kHz** | +6 dB de sensibilidade; exigiria salto pela Anatel |
-| SF | 10 | **12** | +5 dB de sensibilidade; símbolo 4 vezes mais longo |
+| SF | 10 | **10** | igual (SF12 foi testado: +5 dB, mas 4 vezes mais lento e congestionou) |
 | CR | 4/5 | 4/5 | menor redundância (o protocolo já tem reenvios) |
 | Potência | 2 dBm (bancada) | **22 dBm** (SX1262) / **20 dBm** (SX1276, o máximo do chip) | +18 a +20 dB; nunca transmitir sem antena |
 | Sync word | 0x12 | 0x12 | rede privada; o LoRaWAN público usa 0x34 |
@@ -168,14 +170,16 @@ S = −174 dBm + 10·log10(BW) + NF + SNR_lim
 | Ajuste | 10·log10(BW) | SNR mínimo | Sensibilidade |
 |---|---|---|---|
 | Antes: SF10, 500 kHz | 57 dB | −15 dB | ≈ −126 dBm |
-| Agora: SF12, 125 kHz | 51 dB | −20 dB | ≈ **−137 dBm** |
+| Agora: SF10, 125 kHz | 51 dB | −15 dB | ≈ **−132 dBm** |
+| Testado: SF12, 125 kHz | 51 dB | −20 dB | ≈ −137 dBm |
 
 O **orçamento de enlace** é potência transmitida − sensibilidade (mais os ganhos das antenas):
 
 - antes: 2 − (−126) = **128 dB**;
-- agora: 22 − (−137) = **159 dB** (157 dB nas placas SX1276, de 20 dBm).
+- agora: 22 − (−132) = **154 dB** (152 dB nas placas SX1276, de 20 dBm);
+- em SF12 seria 159 dB.
 
-São cerca de **+31 dB**. Como a perda de percurso cresce com 10·n·log10(d), onde *n* ≈ 2 no espaço livre e ≈ 3 a 4 em cidade, +31 dB correspondem a cerca de **35 vezes** a distância em campo aberto ideal e **6 a 11 vezes** em área urbana. Na prática, o alcance depende muito da altura e da qualidade das antenas e dos obstáculos.
+São cerca de **+26 dB**. Como a perda de percurso cresce com 10·n·log10(d), onde *n* ≈ 2 no espaço livre e ≈ 3 a 4 em cidade, +26 dB correspondem a cerca de **20 vezes** a distância em campo aberto ideal e **5 a 7 vezes** em área urbana. Na prática, o alcance depende muito da altura e da qualidade das antenas e dos obstáculos.
 
 **Cuidado em bancada:** com 20–22 dBm e placas lado a lado, o sinal chega fortíssimo (−11 a −24 dBm medidos) e pode saturar o receptor, causando CRC inválido. Para testar perto, afaste as placas 1–2 m.
 
@@ -281,7 +285,7 @@ C0 00 00 00        destino  = 0x000000C0 (receptor)
 E8 00 00 00        remetente = 0x000000E8 (estação)
 63 6F 6E 74 3D 30 3B 6C 75 7A 3D 31 34 3B 64 69 73 70 3D 33
                    "cont=0;luz=14;disp=3" em ASCII
-Total: 14 + 20 = 34 bytes  →  ~ 1,8 s no ar em SF12/125 kHz (era ~ 110 ms em SF10/500 kHz)
+Total: 14 + 20 = 34 bytes  →  ~ 0,45 s no ar em SF10/125 kHz (era ~ 110 ms em SF10/500 kHz)
 ```
 
 ## 4.5 Mensagens longas: blocos e NACK
@@ -684,11 +688,11 @@ O servidor guarda **só bytes cifrados**.
 
 **Por que não usaram LoRaWAN?** O LoRaWAN depende de *gateways* e de um servidor de rede central, em topologia de estrela. Queríamos uma rede **sem infraestrutura central**, em que qualquer nó repassa e só um precisa de internet. Por isso usamos só a camada física LoRa e criamos um protocolo mesh próprio.
 
-**O que é o SF, e por que SF12?** É o fator de espalhamento: quantos bits cada chirp carrega (2^SF formas possíveis). SF maior dá mais alcance e menos velocidade. Começamos em SF10 (pacote de 128 bytes em ~308 ms) e passamos para SF12, o máximo, para priorizar a distância: +5 dB de sensibilidade, com o pacote cheio levando ~4,9 s.
+**O que é o SF, e por que SF10?** É o fator de espalhamento: quantos bits cada chirp carrega (2^SF formas possíveis). SF maior dá mais alcance e menos velocidade. Testamos SF12, o máximo (+5 dB), mas o pacote cheio levava ~4,9 s e, com vários celulares, o canal congestionou. Ficamos em SF10 com 125 kHz: pacote cheio em ~1,2 s e leitura da estação em ~0,45 s.
 
 **Por que 125 kHz, se a Anatel pede 500?** O projeto começou em 500 kHz justamente pela regra da Anatel (largura ≥ 500 kHz dispensa o salto de frequência). Para o teste de alcance passamos a 125 kHz, que dá +6 dB de sensibilidade. Sabemos que, sem salto, esse ajuste não seria certificável; voltar a 500 kHz é só mudar a configuração.
 
-**Quanto o alcance aumentou?** O orçamento de enlace subiu de cerca de 128 para 159 dB (+31 dB): potência de 2 para 22 dBm e sensibilidade de −126 para −137 dBm. Em cidade isso equivale a algo como 6 a 11 vezes a distância; em campo aberto, mais.
+**Quanto o alcance aumentou?** O orçamento de enlace subiu de cerca de 128 para 154 dB (+26 dB): potência de 2 para 22 dBm e sensibilidade de −126 para −132 dBm. Em cidade isso equivale a algo como 5 a 7 vezes a distância; em campo aberto, mais.
 
 **Como vocês evitam que a mensagem fique circulando para sempre?** Com o TTL (7 saltos, decrementado a cada retransmissão) e a deduplicação pelo ID da mensagem.
 
@@ -718,7 +722,7 @@ O servidor guarda **só bytes cifrados**.
 
 **Qual foi a maior dificuldade?**
 - Testar uma rede de rádio sem muitas placas, resolvido com o simulador.
-- A regulamentação, que levou à escolha inicial dos 500 kHz, e depois o equilíbrio entre alcance e velocidade (SF12/125 kHz).
+- A regulamentação, que levou à escolha inicial dos 500 kHz, e depois o equilíbrio entre alcance e velocidade (SF12 congestionou; ficamos em SF10/125 kHz).
 - A mudança de versão da RadioLib.
 - O cartão SD na placa SX1276, que ainda não funciona.
 
