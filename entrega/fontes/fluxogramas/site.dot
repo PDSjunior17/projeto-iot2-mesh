@@ -1,0 +1,24 @@
+digraph site {
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.35, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#2e5da8", margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=9, color="#44546a", arrowsize=0.7];
+  label="Fluxograma 4 – Front end: site (Firebase Hosting, rede-lora.web.app)"; labelloc=t;
+  inicio [label="Abre o site", shape=oval, fillcolor="#d9f2e3", color="#2a8a57"];
+  login [label="Login com e-mail e senha\n(Firebase Authentication)"];
+  adm [label="Conta está em /admins?", shape=diamond, fillcolor="#fff"];
+  neg [label="Acesso negado\n(regras do Firestore)"];
+  sub [label="Assina em tempo real: estações\ne leituras do período (6 h a 30 dias)"];
+  draw [label="Desenha: indicadores, alertas de limite,\ngráficos, análise de dados, histórico"];
+  user [label="Ação do usuário", shape=hexagon, fillcolor="#fff4dc", color="#b7791f"];
+  per [label="Muda período / estação\n→ assina de novo"];
+  csv [label="Exportar CSV\n(leituras do período)"];
+  cfg [label="Configurar estação:\nnome e limites de alerta"];
+  cmd [label="Comando: display n, zerar, ler,\nLED, intervalo, status"];
+  doc [label="Cria documento em comandos\n(estado = pendente)"];
+  acomp [label="Acompanha o estado: na fila → enviado\n→ entregue → respondido"];
+  inicio -> login -> adm; adm -> neg [label="não"]; adm -> sub [label="sim"];
+  sub -> draw -> user;
+  user -> per; per -> sub;
+  user -> csv; user -> cfg; cfg -> draw;
+  user -> cmd -> doc -> acomp -> draw;
+}

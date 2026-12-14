@@ -13,19 +13,38 @@ o destinatário aparecer, entregam por BLE e propagam a confirmação (ACK).
 
 
 
+Trabalho final de **Internet das Coisas II** (PUC Minas – Unidade Lourdes, Engenharia de Computação,
+Prof. Júlio C. D. Conway). Grupo: **Paulo Dimas** (líder; nós LoRa e servidores), **Charles Santos de
+Souza Meira** (estação de monitoramento) e **Rafael Vilaça** (site e aplicativo).
+
+Sobre a rede, uma **estação IoT** (ESP32 com sensor de luz, botão e display de 7 segmentos) manda as
+leituras por BLE a qualquer nó; elas atravessam o rádio até um **nó de internet**, que publica por
+**MQTT com TLS** (EMQX Cloud). O **receptor** (Dart, Docker, AWS EC2) grava no **Firestore**; o
+**site** (https://rede-lora.web.app) e o **aplicativo da estação** mostram os dados, fazem a análise
+estatística e mandam comandos de volta (`display N`, `zerar`, `ler`, `led on/off`, `status`).
+
+**Documentos da entrega** (relatório, Scrum, membros, roteiro do vídeo, diagramas elétricos,
+fluxogramas e listagem dos programas, em PDF e Word): [`entrega/Rede LoRa/`](entrega/Rede%20LoRa/).
+
 ## Estrutura
 
 | Pasta | Conteúdo |
 |---|---|
 | `firmware_no/` | firmware do nó (Heltec WiFi LoRa 32 V3, PlatformIO), simulador e testes no PC |
+| `firmware_no_esp32/` | o mesmo nó para ESP32 comum + rádio SX1276 (reaproveita o núcleo de `firmware_no/`) |
+| `estacao_display/` | projeto PlatformIO da estação de monitoramento (`arduino/RedeLoRa/examples/estacao_botao_display`) |
 | `cartao_sd/` | `config.ini` modelo para copiar para o cartão do nó |
 | `arduino/RedeLoRa/` | biblioteca C++ Arduino: protocolo (compartilhado com o nó) e cliente BLE para ESP32 |
 | `firmware_usuario/` | projeto PlatformIO que grava o exemplo `chat_serial` num ESP32 |
 | `flutter/rede_lora/` | biblioteca Dart/Flutter (Android, Linux) + aplicativo de mensagens em `example/` |
-| `servidor/` | servidores em Docker: MQTT (nó de internet), IPFS (arquivos) e anunciador do servidor de arquivos |
+| `flutter/rede_lora_v2/` | aplicativo de mensagens, versão 2 |
+| `flutter/estacao_app/` | aplicativo mobile da estação: login, leituras, análise do período e comandos |
+| `site/` | site de monitoramento (Firebase Hosting): painel, gráficos, alertas, análise de dados, CSV e comandos |
+| `servidor/` | servidores em Docker: receptor (MQTT → Firestore), IPFS (arquivos), anunciador e implantação na AWS (`servidor/aws/`) |
+| `hardware/caixa_3d/` | caixa do nó para impressão 3D |
+| `entrega/` | fontes dos documentos da entrega (`fontes/`), script que os gera (`montar_entrega.sh`) e os PDFs/Word (`Rede LoRa/`) |
 | `test_vectors/` | pacotes de referência usados pelos testes C++ e Dart |
 | `tools/` | gerador dos vetores e teste de bancada automatizado |
-| `Libraries/` | biblioteca de compressão e envio de blocos por BLE (Charles), ainda não integrada ao protocolo; ver `docs/revisao_biblioteca_charles.md` |
 | `docs/` | documentação |
 
 ## Começo rápido
@@ -64,14 +83,31 @@ python3 tools/teste_bancada.py           # 2 nós + 1 usuário ligados no USB
 
 Resultados e o que ainda não foi testado: [docs/testes.md](docs/testes.md).
 
-## Pendente para o grupo: nuvem e Firebase
+## Estação, nuvem e rádio em uso
 
-O **receptor** das estações (MQTT → Firestore) e o **site** de monitoramento (Firebase Hosting) ainda
-não estão neste repositório: o grupo vai desenvolvê-los. O projeto de referência e o que cada parte
-deve fazer estão em [docs/estacao_monitoramento.md](docs/estacao_monitoramento.md) e
-[docs/equipe_estacao.md](docs/equipe_estacao.md); os servidores na AWS, em
-[docs/aws/integracao_aws.md](docs/aws/integracao_aws.md). Os trechos desses documentos que citam
-`servidor/receptor` e `site/` descrevem o que precisa ser feito.
+```bash
+# estação de monitoramento (ESP32 DevKit)
+cd estacao_display && pio run -t upload --upload-port /dev/ttyUSB0
+
+# nó ESP32 + SX1276
+cd firmware_no_esp32 && pio run -t upload --upload-port /dev/ttyACM0
+
+# receptor (precisa de .env: modelo em servidor/receptor/exemplo.env) e site
+cd servidor/receptor && docker compose up -d --build
+cd site && npx firebase-tools deploy --only hosting,firestore --project rede-lora
+
+# aplicativo da estação
+cd flutter/estacao_app && flutter build apk --release
+```
+
+Detalhes: [docs/estacao_monitoramento.md](docs/estacao_monitoramento.md) e
+[docs/aws/integracao_aws.md](docs/aws/integracao_aws.md).
+
+**Rádio em uso na entrega:** 917 MHz, **125 kHz, SF10**, 22 dBm nas Heltec e 20 dBm nas SX1276,
+ajustados por `config+` na serial (sem mudar o firmware). O padrão do firmware continua 500 kHz/SF10,
+o ajuste que dispensa o salto de frequência pela Anatel; os 125 kHz dão cerca de 26 dB a mais de
+alcance, mas exigiriam salto para certificação (ver [docs/regulamentacao.md](docs/regulamentacao.md)
+e a seção 5.3 do relatório).
 
 ## Documentação
 

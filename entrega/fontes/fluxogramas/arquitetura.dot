@@ -1,0 +1,25 @@
+digraph arq {
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.35, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#2e5da8", margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=9, color="#44546a", arrowsize=0.7];
+  rankdir=TB; newrank=true; label="Arquitetura do sistema\n(dispositivo → nuvem → back end → banco → front end / app)"; labelloc=t;
+  subgraph cluster_dev { label="Dispositivo (borda)"; style="rounded,dashed"; color="#888";
+    est [label="Estação ESP32\nbotão · LDR · display\n(sensores e atuadores)"];
+    no2 [label="Nós LoRa\nHeltec V3 / ESP32+SX1276\n(rede mesh, 917 MHz)"];
+    noi [label="Nó de internet\nHeltec V3 + Wi-Fi"];
+  }
+  subgraph cluster_cloud { label="Nuvem"; style="rounded,dashed"; color="#888";
+    mqtt [label="Broker MQTT\nEMQX Cloud (TLS 8883)", fillcolor="#fde9d9", color="#c0504d"];
+    rec [label="Back end: receptor\n(Dart, Docker, AWS EC2)", fillcolor="#fde9d9", color="#c0504d"];
+    db [label="Banco: Cloud Firestore\n(Google Firebase)", shape=cylinder, fillcolor="#fde9d9", color="#c0504d"];
+    ipfs [label="API de arquivos + IPFS\n(AWS EC2, HTTPS)", fillcolor="#fde9d9", color="#c0504d"];
+  }
+  subgraph cluster_user { label="Usuário"; style="rounded,dashed"; color="#888";
+    site [label="Front end: site\n(Firebase Hosting)\nanálise de dados", fillcolor="#e3f1df", color="#4f8a3c"];
+    app [label="App mobile\nFlutter (Android)", fillcolor="#e3f1df", color="#4f8a3c"];
+  }
+  est -> no2 [label="BLE", dir=both]; no2 -> noi [label="LoRa", dir=both];
+  noi -> mqtt [label="MQTT/TLS", dir=both]; mqtt -> rec [label="MQTT/TLS", dir=both];
+  rec -> db [label="HTTPS (REST)", dir=both]; db -> site [label="HTTPS", dir=both]; db -> app [label="HTTPS (REST)", dir=both];
+  mqtt -> ipfs [style=dotted, arrowhead=none, label="anúncio"];
+}

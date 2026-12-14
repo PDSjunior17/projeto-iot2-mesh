@@ -41,7 +41,7 @@ Uint8List quadro(int idNo, List<int> pacote) {
 }
 
 /// Comandos que a estação entende (arduino/RedeLoRa/examples/estacao_sensor/Estacao.h).
-final comandoValido = RegExp(r'^(ler|status|led (on|off)|intervalo \d{2,5})$');
+final comandoValido = RegExp(r'^(ler|status|led (on|off)|intervalo \d{2,5}|display \d|zerar)$');
 
 /// A resposta [resposta] é a esperada para [comando]?
 bool respostaCombina(String comando, String resposta, bool ehLeitura) {

@@ -1,0 +1,5 @@
+# HTTPS do servidor de arquivos na EC2. O certificado (Let's Encrypt) é obtido
+# e renovado sozinho. DOMINIO vem do .env do ipfs (ex.: 34-196-221-113.sslip.io).
+{$DOMINIO} {
+	reverse_proxy api:8090
+}

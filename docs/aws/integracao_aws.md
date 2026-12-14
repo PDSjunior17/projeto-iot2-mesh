@@ -9,6 +9,25 @@ e como voltar atrás se algo der errado.
 > uma instância EC2. O que já está na nuvem continua lá: o servidor MQTT (EMQX
 > Cloud), o Firestore e o site (Firebase).
 
+> **Implantado em 2026-12-13 (versão simplificada, temporária).** EC2 `t3.small`
+> em us-east-1 (ao lado do EMQX), Ubuntu 24.04, disco único de 20 GB + 2 GB de
+> swap, IP elástico `34.196.221.113`. Sem domínio: o HTTPS usa
+> `https://34-196-221-113.sslip.io` (Let's Encrypt pelo Caddy). Tudo foi
+> copiado e subido por `servidor/aws/implantar.sh <IP> <chave.pem>`, que usa
+> `servidor/aws/docker-compose.override.yml` (Caddy; porta 8090 fechada) sem
+> alterar os compose originais. Receptor e anunciador são compilados no
+> notebook (mesma arquitetura) e só o executável vai para a EC2. Arquivos de
+> teste do IPFS não foram migrados. No notebook, receptor e anunciador foram
+> desligados (`docker compose down`) e o túnel parado (`docker stop`, não
+> removido). Verificado: `/saude` ok, 12 de 12 testes do servidor de arquivos,
+> leitura simulada da estação confirmada pelo receptor, anúncio publicado.
+>
+> **Para desligar e parar de pagar:** no console, EC2 › Instâncias ›
+> *Encerrar* a `rede-lora-servidores` **e** EC2 › IPs elásticos › *Liberar*
+> o endereço (IP elástico solto continua sendo cobrado). Para voltar ao
+> notebook: passo 12 (`docker start tunel-rede-lora` e `docker compose up -d`
+> no receptor e no anunciador; o anunciador do notebook não usa `URL_FIXA`).
+
 ## 1. O que muda e o que fica
 
 | Serviço | Hoje | Depois | Observação |
@@ -365,7 +384,8 @@ A conta nova pode ter créditos ou nível gratuito. Verifique no console.
 ## 6. Pendências que afetam a migração
 
 - **Git.** O repositório **não tem remote configurado**; nada está no GitHub.
-  Há alterações não commitadas, inclusive `servidor/anunciador/`, que não estava no git. Antes de copiar a configuração
+  Há alterações não commitadas, inclusive `servidor/anunciador/` e
+  `servidor/agentes/`, que não estão no git. Antes de copiar a configuração
   para a nuvem, faça commit (ou ao menos guarde uma cópia). Lista completa em
   `docs/pendencias_projeto.md`.
 - **Pacote de criptografia.** Confirme que `servidor/receptor` e

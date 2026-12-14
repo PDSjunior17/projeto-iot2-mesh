@@ -1,0 +1,20 @@
+digraph app {
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.35, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#2e5da8", margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=9, color="#44546a", arrowsize=0.7];
+  label="Fluxograma 5 – Aplicativo mobile (Flutter, Android)"; labelloc=t;
+  inicio [label="Abre o app", shape=oval, fillcolor="#d9f2e3", color="#2a8a57"];
+  ses [label="Sessão salva\nno aparelho?", shape=diamond, fillcolor="#fff"];
+  login [label="Tela de login\n(mesma conta do site)"];
+  aut [label="Autentica (Identity Toolkit)\ne confere /admins"];
+  painel [label="Painel da estação"];
+  poll [label="A cada 5 s: lê estações, leituras\ndo período e últimos comandos (REST)"];
+  show [label="Mostra valores atuais, análise do período\n(mín, máx, média, desvio, tendência, gráfico)\ne o estado dos comandos"];
+  acao [label="Usuário toca\num comando?", shape=diamond, fillcolor="#fff"];
+  conf [label="Zerar pede confirmação"];
+  cria [label="Cria comandos/{id} com estado pendente\n(o receptor entrega à estação)"];
+  inicio -> ses; ses -> painel [label="sim"]; ses -> login [label="não"];
+  login -> aut -> painel -> poll -> show -> acao;
+  acao -> conf [label="sim"]; conf -> cria -> poll;
+  acao -> poll [label="não"];
+}

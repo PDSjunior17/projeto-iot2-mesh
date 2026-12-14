@@ -1,0 +1,3 @@
+Coloque aqui:
+- o vídeo de até 5 minutos com todos os integrantes (MP4), seguindo Roteiro_do_Video.pdf;
+- fotos da montagem: estação (botão, LDR, display), nós Heltec e ESP32 + SX1276, bateria e caixa.

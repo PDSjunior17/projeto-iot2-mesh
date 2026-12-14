@@ -1,0 +1,4 @@
+saida/
+# binários grandes: o código está no próprio repositório e o APK sai do build
+Rede LoRa/Listagem dos Programas/*.zip
+Rede LoRa/Listagem dos Programas/*.apk

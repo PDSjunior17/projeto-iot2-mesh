@@ -1,0 +1,30 @@
+digraph estacao {
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.35, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#2e5da8", margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=9, color="#44546a", arrowsize=0.7];
+  label="Fluxograma 1 – Firmware da estação (ESP32: botão, LDR e display de 7 segmentos)"; labelloc=t;
+  inicio [label="Liga / reinicia", shape=oval, fillcolor="#d9f2e3", color="#2a8a57"];
+  mem [label="Lê da flash (Preferences):\ncontagem de cliques e número do display"];
+  pinos [label="Configura pinos: botão (GPIO23, pull-up),\n7 segmentos (13,14,27,26,25,33,32), LDR (GPIO34), LED (2)"];
+  ble [label="Procura o nó de internet (RL-E514)\ne conecta por BLE"];
+  loop [label="Laço principal", shape=hexagon, fillcolor="#fff4dc", color="#b7791f"];
+  bot [label="Botão apertado?\n(filtro de 40 ms)", shape=diamond, fillcolor="#fff"];
+  soma [label="cliques += 1\ngrava na flash"];
+  luz [label="Luz mudou ≥ 10 pontos\n(média de 16 amostras)?", shape=diamond, fillcolor="#fff"];
+  per [label="Passou o intervalo\n(60 s)?", shape=diamond, fillcolor="#fff"];
+  fila [label="Monta \"cont=n;luz=%;disp=d\"\ne põe na fila (máx. 20)"];
+  env [label="Conectado e ≥ 2 s\ndesde o último envio?", shape=diamond, fillcolor="#fff"];
+  tx [label="Envia a leitura à central (C0)\npela rede LoRa (BLE → nó)"];
+  cmd [label="Chegou comando\nda central?", shape=diamond, fillcolor="#fff"];
+  exec [label="Executa: display n | zerar | ler |\nled on/off | intervalo s | status"];
+  resp [label="Responde \"ok ...\"\n(e atualiza display / flash)"];
+  inicio -> mem -> pinos -> ble -> loop -> bot;
+  bot -> soma [label="sim"]; soma -> fila;
+  bot -> luz [label="não"];
+  luz -> fila [label="sim"]; luz -> per [label="não"];
+  per -> fila [label="sim"]; per -> env [label="não"];
+  fila -> env;
+  env -> tx [label="sim"]; env -> cmd [label="não"]; tx -> cmd;
+  cmd -> exec [label="sim"]; exec -> resp -> loop;
+  cmd -> loop [label="não"];
+}

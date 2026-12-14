@@ -1,0 +1,29 @@
+digraph receptor {
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.35, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#2e5da8", margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=9, color="#44546a", arrowsize=0.7];
+  label="Fluxograma 3 – Back end: receptor (Dart, Docker na AWS EC2)"; labelloc=t;
+  inicio [label="Inicia o contêiner", shape=oval, fillcolor="#d9f2e3", color="#2a8a57"];
+  env [label="Lê .env: servidor MQTT, usuário, ID da central (C0),\nchave de serviço do Firebase"];
+  fs [label="Conecta ao Firestore (OAuth da conta de serviço)"];
+  mq [label="Conecta ao EMQX Cloud (MQTT/TLS, porta 8883)\ne assina redelora/campus/p"];
+  ret [label="Retoma comandos que estavam \"a caminho\""];
+  ev [label="Evento", shape=hexagon, fillcolor="#fff4dc", color="#b7791f"];
+  msg [label="Pacote MQTT:\nremonta, decifra (nível 1) e descomprime"];
+  tipo [label="Texto no formato\nchave=valor;...?", shape=diamond, fillcolor="#fff"];
+  lei [label="Grava estacoes/{id}/leituras\ne atualiza estacoes/{id}.ultima"];
+  men [label="Grava estacoes/{id}/mensagens\n(ex.: resposta \"ok display 3\")"];
+  ack [label="Devolve o ACK à estação\n(pela rede LoRa)"];
+  timer [label="A cada 15 s: consulta comandos\ncom estado = pendente"];
+  val [label="Comando permitido?\n(lista fechada)", shape=diamond, fillcolor="#fff"];
+  envia [label="Envia à estação; estado = enviado"];
+  conf [label="ACK da estação → entregue;\nresposta → respondido"];
+  erro [label="estado = erro"];
+  inicio -> env -> fs -> mq -> ret -> ev;
+  ev -> msg [label="mensagem"]; msg -> tipo;
+  tipo -> lei [label="sim"]; tipo -> men [label="não"];
+  lei -> ack; men -> ack; ack -> ev;
+  ev -> timer [label="relógio"]; timer -> val;
+  val -> envia [label="sim"]; val -> erro [label="não"];
+  envia -> conf -> ev; erro -> ev;
+}

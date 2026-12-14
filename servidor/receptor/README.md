@@ -27,7 +27,7 @@ Sem Docker (para testar): `dart pub get && dart run bin/receptor.dart`.
 
 A chave de serviço do Firebase (`FIREBASE_CHAVE`) dá acesso total ao banco: fica
 **fora do repositório** e entra no contêiner só para leitura. Gere no console do
-projeto `rede-lora-443a9`: Configurações do projeto › Contas de serviço › Gerar
+projeto `rede-lora`: Configurações do projeto › Contas de serviço › Gerar
 nova chave privada.
 
 ## Testar sem placa

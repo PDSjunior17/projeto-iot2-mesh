@@ -1,0 +1,23 @@
+# Acréscimo ao servidor/ipfs/docker-compose.yml na EC2 (copiado para a pasta do
+# ipfs pelo implantar.sh; o Docker Compose junta os dois sozinho).
+# - a API deixa de publicar a porta 8090: só o Caddy a acessa, pela rede interna;
+# - o Caddy atende 80/443 e faz o HTTPS com certificado automático.
+services:
+  api:
+    ports: !reset []
+    expose:
+      - "8090"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      - DOMINIO=${DOMINIO:?defina DOMINIO no .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_dados:/data
+volumes:
+  caddy_dados:

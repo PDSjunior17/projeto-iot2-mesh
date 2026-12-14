@@ -1,0 +1,31 @@
+digraph no {
+  graph [fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.35, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#2e5da8", margin="0.15,0.06"];
+  edge  [fontname="Helvetica", fontsize=9, color="#44546a", arrowsize=0.7];
+  label="Fluxograma 2 – Firmware do nó LoRa (Heltec V3 e ESP32 + SX1276)"; labelloc=t;
+  inicio [label="Liga / reinicia", shape=oval, fillcolor="#d9f2e3", color="#2a8a57"];
+  cfg [label="Lê config.ini (cartão SD ou memória interna)\ne a tabela de mensagens guardadas"];
+  radio [label="Inicia rádio LoRa 917 MHz, SF10, BW 500 kHz\n(recepção por interrupção)"];
+  ble [label="Inicia servidor BLE (GATT)"];
+  modo [label="modo = internet?", shape=diamond, fillcolor="#fff"];
+  net [label="Tarefa separada: Wi-Fi + MQTT/TLS\n(EMQX Cloud, usuário e senha do nó)"];
+  loop [label="Laço principal", shape=hexagon, fillcolor="#fff4dc", color="#b7791f"];
+  rx [label="Pacote do rádio\n(CRC ok)?", shape=diamond, fillcolor="#fff"];
+  nova [label="Mensagem nova?", shape=diamond, fillcolor="#fff"];
+  guarda [label="Guarda os blocos; pede os que faltam (NACK);\nremonta a mensagem"];
+  dest [label="Destinatário conectado\nneste nó (BLE)?", shape=diamond, fillcolor="#fff"];
+  entrega [label="Entrega por BLE e espalha o ACK\n(os outros nós param de reenviar)"];
+  flood [label="Retransmite (flooding, TTL − 1)\ncom escuta do canal (CAD)"];
+  ponte [label="Nó de internet: publica no MQTT\n(e repassa o que chega do MQTT)"];
+  bleev [label="Evento BLE\n(usuário/estação)?", shape=diamond, fillcolor="#fff"];
+  reg [label="Registro: entrega o que estava guardado\nEnvio: fragmenta e transmite"];
+  tempo [label="Tarefas periódicas: presença, resumo para vizinhos,\nreenvio de pendentes, expiração"];
+  inicio -> cfg -> radio -> ble -> modo;
+  modo -> net [label="sim"]; modo -> loop [label="não"]; net -> loop;
+  loop -> rx;
+  rx -> nova [label="sim"]; rx -> bleev [label="não"];
+  nova -> guarda [label="sim"]; nova -> bleev [label="não (descarta duplicata)"];
+  guarda -> dest; dest -> entrega [label="sim"]; dest -> flood [label="não"];
+  flood -> ponte; entrega -> bleev; ponte -> bleev;
+  bleev -> reg [label="sim"]; bleev -> tempo [label="não"]; reg -> tempo; tempo -> loop;
+}

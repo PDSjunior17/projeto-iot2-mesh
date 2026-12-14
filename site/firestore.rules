@@ -24,7 +24,7 @@ service cloud.firestore {
         && c.estacao is string && c.estacao.matches('^[0-9A-F]{8}$')
         && exists(/databases/$(database)/documents/estacoes/$(c.estacao))
         && c.texto is string
-        && c.texto.matches('^(ler|status|led (on|off)|intervalo [0-9]{2,5})$')
+        && c.texto.matches('^(ler|status|led (on|off)|intervalo [0-9]{2,5}|display [0-9]|zerar)$')
         && c.estado == 'pendente'
         && c.criadoPor == request.auth.uid
         && c.criadoEm == request.time;

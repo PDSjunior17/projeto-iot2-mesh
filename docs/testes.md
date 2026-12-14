@@ -160,6 +160,11 @@ Resultados:
 - 2026-10-26 (Linux, BlueZ 5.87): **3 de 3 rodadas sem falha**.
 - 2026-11-14, firmware com criptografia nível 1: **16 de 16** (as 9 do nível 0 e 7 de criptografia).
 - 2026-11-16, os dois nós em modo internet e sem se ouvirem pelo rádio: **16 de 16** (seção 4.1).
+- 2026-12-13, nó novo ESP32 + SX1276 (`firmware_no_esp32`, `RL-1E88`, sem cartão SD)
+  com a Heltec `RL-E514`, só pelo rádio (917 MHz, SF10, BW 500, 2 dBm):
+  **16 de 16** com A no 1E88 e **16 de 16** com A na E514. No log do 1E88:
+  40 TX, 35 RX, nenhum CRC inválido, 1 pedido de bloco (NACK) atendido.
+  Confirma que o SX1276 conversa com o SX1262 com os mesmos parâmetros.
 
 Problemas do `flutter_blue_plus` no Linux encontrados e contornados em
 `cliente_ble.dart`:

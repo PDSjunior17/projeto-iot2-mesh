@@ -1,5 +1,6 @@
 import { isFirebaseConfigured, authState, login, logout, isAuthorized, watchStations, watchReadings, saveStationConfig, sendCommand, watchCommands } from './dados.js';
 import { drawChart } from './grafico.js';
+import { estatistica, perfilPorHora, tempoForaDoLimite, correlacao, descreverCorrelacao, paraCsv } from './analise.js';
 
 // Nome, unidade, cor e casas decimais de cada variável.
 // Variáveis novas aparecem sozinhas com o nome da chave; para dar nome e unidade, acrescente aqui.
@@ -11,6 +12,9 @@ const VARIAVEIS = {
   P:   { nome: 'Pressão',     unidade: 'hPa', cor: '#b49aff', casas: 1 },
   ir:  { nome: 'Infravermelho (1 = detectou)', unidade: '', cor: '#ff7a90', casas: 0 },
   det: { nome: 'Detecções', unidade: '', cor: '#e8d26a', casas: 0 },
+  cont: { nome: 'Cliques no botão', unidade: '', cor: '#f0a35e', casas: 0 },
+  luz: { nome: 'Luminosidade', unidade: '%', cor: '#ffd84d', casas: 0 },
+  disp: { nome: 'Número no display', unidade: '', cor: '#7fd17f', casas: 0 },
 };
 const ORDEM = Object.keys(VARIAVEIS);
 const varInfo = k => VARIAVEIS[k] || { nome: k, unidade: '', cor: '#8eb5ff', casas: 2 };
@@ -200,6 +204,84 @@ function renderCharts(readings) {
   });
 }
 
+// ---------- análise de dados ----------
+
+const fmtHora = d => d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const fmtTaxa = (k, v) => `${v > 0 ? '+' : ''}${Number(v).toFixed(Math.max(1, varInfo(k).casas))}${varInfo(k).unidade ? ' ' + varInfo(k).unidade : ''}/h`;
+// Variáveis de controle/estado: a estatística delas não diz nada (número escolhido, contador).
+const SEM_ESTATISTICA = new Set(['disp']);
+
+function keysOf(readings) {
+  return [...new Set(readings.flatMap(r => Object.keys(r._values)))]
+    .sort((a, b) => (ORDEM.indexOf(a) + 1 || 99) - (ORDEM.indexOf(b) + 1 || 99) || a.localeCompare(b));
+}
+
+function renderAnalysis(readings) {
+  const keys = keysOf(readings).filter(k => !SEM_ESTATISTICA.has(k));
+  const stations = visibleStations();
+  const single = stations.length === 1 ? stations[0] : null;
+  const insights = [];
+  const rows = keys.map(k => {
+    const info = varInfo(k), u = info.unidade ? ' ' + info.unidade : '';
+    const pts = readings.filter(r => Number.isFinite(r._values[k])).map(r => ({ date: r._date, value: r._values[k] }));
+    const s = estatistica(pts);
+    if (!s) return '';
+    const perfil = perfilPorHora(pts);
+    const fora = single ? tempoForaDoLimite(pts, limitsOf(single)[k]) : null;
+    const tCls = s.tendencia === 'subindo' ? 'trend-up' : s.tendencia === 'caindo' ? 'trend-down' : '';
+    const seta = s.tendencia === 'subindo' ? '↗' : s.tendencia === 'caindo' ? '↘' : '→';
+
+    // Frases automáticas (os "insights"): tendência, anomalia do último valor, pico, limites.
+    if (s.n >= 5 && s.tendencia !== 'estável') {
+      insights.push({ cls: s.tendencia === 'subindo' ? 'up' : 'down', txt: `<strong>${esc(info.nome)}</strong> está ${s.tendencia} (${fmtTaxa(k, s.porHora)}).`, sub: `de ${fmtNum(k, s.minimo)}${u} a ${fmtNum(k, s.maximo)}${u} no período` });
+    }
+    if (s.n >= 8 && Math.abs(s.z) >= 2) {
+      insights.push({ cls: 'warn', txt: `Último valor de <strong>${esc(info.nome)}</strong> (${fmtNum(k, s.ultimo)}${u}) está fora do normal do período.`, sub: `${Math.abs(s.z).toFixed(1)} desvios ${s.z > 0 ? 'acima' : 'abaixo'} da média (${fmtNum(k, s.media)}${u})` });
+    }
+    if (fora && fora.eventos) {
+      insights.push({ cls: 'warn', txt: `<strong>${esc(info.nome)}</strong> ficou fora do limite ${fora.eventos} vez${fora.eventos > 1 ? 'es' : ''} (${(fora.fracao * 100).toFixed(0)}% do tempo).`, sub: 'limites definidos em ⚙ Configurar estação' });
+    }
+    const horasComDados = perfil.contagem.filter(c => c > 0).length;
+    if (perfil.pico !== null && horasComDados >= 3 && perfil.medias[perfil.pico] !== perfil.medias[perfil.vale]) {
+      insights.push({ cls: '', txt: `<strong>${esc(info.nome)}</strong>: maior média às ${perfil.pico}h (${fmtNum(k, perfil.medias[perfil.pico])}${u}), menor às ${perfil.vale}h (${fmtNum(k, perfil.medias[perfil.vale])}${u}).`, sub: `média por hora do dia, ${horasComDados} horas com dados` });
+    }
+
+    const pico = perfil.pico !== null && horasComDados >= 2 ? `${perfil.pico}h` : '—';
+    return `<tr><td>${esc(info.nome)}${u ? `<small>${esc(info.unidade)}</small>` : ''}</td><td>${s.n}</td>` +
+      `<td>${fmtNum(k, s.minimo)}<small>${fmtHora(s.minimoEm)}</small></td><td>${fmtNum(k, s.maximo)}<small>${fmtHora(s.maximoEm)}</small></td>` +
+      `<td>${fmtNum(k, s.media)}</td><td>${fmtNum(k, s.mediana)}</td><td>${s.desvio.toFixed(Math.max(1, info.casas))}</td>` +
+      `<td class="${tCls}">${seta} ${s.tendencia}${s.n > 1 ? `<small>${fmtTaxa(k, s.porHora)}</small>` : ''}</td><td>${pico}</td>` +
+      `<td>${fora ? `${(fora.fracao * 100).toFixed(0)}%<small>${fora.eventos} evento${fora.eventos === 1 ? '' : 's'}</small>` : '<small>sem limite</small>'}</td></tr>`;
+  }).filter(Boolean);
+  $('statsBody').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="10" class="empty-cell">Nenhuma leitura numérica no período.</td></tr>';
+
+  // Correlação entre pares de variáveis da mesma leitura (só com uma estação selecionada).
+  const box = $('corrBox');
+  const pares = [];
+  if (single) for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+    const r = correlacao(readings.map(x => [x._values[keys[i]], x._values[keys[j]]]));
+    if (r !== null) pares.push(`<strong>${esc(varInfo(keys[i]).nome)}</strong> × <strong>${esc(varInfo(keys[j]).nome)}</strong>: r = ${r.toFixed(2)} (${descreverCorrelacao(r)})`);
+  }
+  box.hidden = !pares.length && !(!single && rows.length);
+  box.innerHTML = pares.length ? 'Correlação no período — ' + pares.join(' · ')
+    : 'Estatísticas com todas as estações juntas. Escolha uma estação para ver a correlação entre as variáveis e o tempo fora dos limites.';
+
+  if (!insights.length && rows.length) insights.push({ cls: '', txt: 'Nada fora do comum no período: valores estáveis e dentro dos limites.', sub: `${readings.length} leituras analisadas` });
+  $('insights').innerHTML = insights.slice(0, 8).map(i => `<div class="insight ${i.cls}">${i.txt}<small>${esc(i.sub)}</small></div>`).join('');
+}
+
+function exportCsv() {
+  const readings = filteredReadings().slice().reverse();
+  const keys = keysOf(readings);
+  const linhas = readings.map(r => ({ estacao: r._station.id, nome: stationName(r._station), medido_em: r._date, recebido_em: r._recv, ...r._values }));
+  const csv = paraCsv(linhas, ['estacao', 'nome', 'medido_em', 'recebido_em', ...keys]);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `leituras_${state.selected === 'all' ? 'todas' : state.selected}_${state.period}_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
 function renderTable(readings) {
   const q = state.search.toLocaleLowerCase('pt-BR');
   const rows = readings.filter(r => !q || `${stationName(r._station)} ${r._station.id} ${r.texto || ''}`.toLocaleLowerCase('pt-BR').includes(q));
@@ -216,6 +298,7 @@ function render() {
   const readings = filteredReadings();
   renderMetrics(readings);
   renderCharts(readings);
+  renderAnalysis(readings);
   renderTable(readings);
   $('updatedAt').textContent = 'Atualizado ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
@@ -414,6 +497,7 @@ $('stationSelect').addEventListener('change', e => selectStation(e.target.value)
 $('tableSearch').addEventListener('input', e => { state.search = e.target.value; renderTable(filteredReadings()); });
 $('themeBtn').addEventListener('click', () => document.body.classList.toggle('light'));
 $('configBtn').addEventListener('click', openConfig);
+$('csvBtn').addEventListener('click', exportCsv);
 $('configForm').addEventListener('submit', submitConfig);
 $('configCancel').addEventListener('click', () => $('configDialog').close());
 $('configClose').addEventListener('click', () => $('configDialog').close());
@@ -423,6 +507,14 @@ $('cmdIntervalBtn').addEventListener('click', () => {
   const n = Number($('cmdInterval').value);
   if (!Number.isInteger(n) || n < 10 || n > 86400) { $('cmdError').textContent = 'O intervalo vai de 10 a 86400 segundos.'; return; }
   issueCommand(`intervalo ${n}`);
+});
+$('cmdZerarBtn').addEventListener('click', () => {
+  if (confirm('Zerar a contagem de cliques do botão desta estação?')) issueCommand('zerar');
+});
+$('cmdDisplayBtn').addEventListener('click', () => {
+  const n = Number($('cmdDisplay').value);
+  if (!Number.isInteger(n) || n < 0 || n > 9) { $('cmdError').textContent = 'O display mostra de 0 a 9.'; return; }
+  issueCommand(`display ${n}`);
 });
 // "sem sinal" depende do relógio: redesenha a cada minuto mesmo sem leitura nova
 setInterval(() => { if (!$('appView').hidden) scheduleRender(); }, 60e3);

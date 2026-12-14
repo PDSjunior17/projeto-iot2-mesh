@@ -34,6 +34,10 @@
       </section>
       <section class="section-head"><div><p class="eyebrow">TELEMETRIA</p><h2>Variáveis monitoradas</h2></div><span id="readingCount" class="muted tiny">0 leituras</span></section>
       <section id="chartsGrid" class="charts-grid"><div class="empty-card">Aguardando leituras das estações…</div></section>
+      <section class="section-head"><div><p class="eyebrow">ANÁLISE DE DADOS</p><h2>Estatísticas do período</h2></div><button id="csvBtn" class="ghost-btn" type="button" title="Baixar as leituras do período e da estação selecionada">⭳ Exportar CSV</button></section>
+      <section id="insights" class="insights" aria-live="polite"></section>
+      <section class="table-card"><div class="table-scroll"><table class="stats-table"><thead><tr><th>Variável</th><th>Leituras</th><th>Mínimo</th><th>Máximo</th><th>Média</th><th>Mediana</th><th>Desvio</th><th>Tendência</th><th>Pico (hora)</th><th>Fora do limite</th></tr></thead><tbody id="statsBody"><tr><td colspan="10" class="empty-cell">Nenhuma leitura no período.</td></tr></tbody></table></div></section>
+      <section id="corrBox" class="corr" hidden></section>
       <section class="section-head table-head"><div><p class="eyebrow">HISTÓRICO</p><h2>Leituras recentes</h2></div><input id="tableSearch" class="search" type="search" placeholder="Filtrar estação ou variável…" aria-label="Filtrar leituras"></section>
       <section class="table-card"><div class="table-scroll"><table><thead><tr><th>Estação</th><th>Data da leitura</th><th>Variáveis</th><th>Mensagem</th></tr></thead><tbody id="readingsBody"><tr><td colspan="4" class="empty-cell">Nenhuma leitura no período.</td></tr></tbody></table></div></section>
       <footer>RedeLoRa · Plataforma de monitoramento <span>Horário da medição quando a estação informa; senão, o de chegada ao receptor.</span></footer>
@@ -64,6 +68,14 @@
         <label for="cmdInterval" class="tiny muted">Intervalo das leituras (s)</label>
         <input id="cmdInterval" type="number" min="10" max="86400" step="1" value="60">
         <button type="button" class="ghost-btn" id="cmdIntervalBtn">Mudar intervalo</button>
+      </div>
+      <div class="cmd-row">
+        <label for="cmdDisplay" class="tiny muted">Número no display (0 a 9)</label>
+        <input id="cmdDisplay" type="number" min="0" max="9" step="1" value="0">
+        <button type="button" class="ghost-btn" id="cmdDisplayBtn">Mostrar no display</button>
+      </div>
+      <div class="cmd-row">
+        <button type="button" class="ghost-btn" id="cmdZerarBtn">Zerar contagem do botão</button>
       </div>
       <p id="cmdError" class="error" role="alert"></p>
       <ul id="cmdList" class="cmd-list"></ul>
